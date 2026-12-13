@@ -30,6 +30,19 @@ python code/run_all.py
 
 It runs from any directory and writes to `figures/` and `tables/`.
 
+Final-submission versions of main Figures 1-5, with their Source Data:
+
+```bash
+python code/make_final_figures.py        # or e.g. `... 2 4` for selected figures
+```
+
+This writes `figures/final/Figure_N.pdf` (vector, editable text, 180 mm wide, type
+6-8 pt) with a PNG preview beside each, and `source_data/Source_Data_Fig_N.xlsx`
+with one sheet per panel. It draws each figure with the same function as
+`run_all.py`, then converts it to journal size (`code/article_scale.py`); the
+files in `figures/` are not touched. Figure 1b is a schematic made outside this
+repository.
+
 `code/index.qmd` produces the same outputs as a rendered notebook, with the
 statistics and tables inline. It needs [Quarto](https://quarto.org) and must be
 rendered from `code/`:
@@ -44,7 +57,8 @@ cd code && quarto render index.qmd
 |---|---|
 | `data/` | inputs |
 | `code/` | the scripts that read `data/` and write `figures/` and `tables/` |
-| `figures/` | generated figures |
+| `figures/` | generated figures; `figures/final/` holds the journal-size main figures |
+| `source_data/` | per-figure Source Data workbooks |
 | `tables/` | generated tables |
 
 

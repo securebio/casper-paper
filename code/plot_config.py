@@ -642,6 +642,26 @@ def format_bp(x, pos=None):
 
 
 # ============================================================================
+# ARTICLE-SCALE OUTPUT (journal final size)
+# ============================================================================
+
+# The scripts draw on a large canvas with the sizes above. For submission,
+# article_scale converts a finished figure to 180 mm wide with 6-8 pt type and
+# saves a vector PDF with editable text. See article_scale.py; the default
+# 'legacy' mode leaves every existing figure exactly as it was.
+from article_scale import (  # noqa: E402,F401
+    ARTICLE_FONT_LABEL,
+    ARTICLE_FONT_MIN,
+    ARTICLE_FONT_PANEL,
+    ARTICLE_MAX_HEIGHT_MM,
+    ARTICLE_WIDTH_MM,
+    is_article_mode,
+    save_article_figure,
+    set_figure_mode,
+    to_article_scale,
+)
+
+# ============================================================================
 # INITIALIZE STYLE ON IMPORT
 # ============================================================================
 
@@ -682,7 +702,12 @@ def add_stacked_rotated_label(fig, x, y, label, rotation=90,
     def _t(dx):
         return offset_copy(fig.transFigure, fig=fig, x=dx, y=0, units='points')
 
-    fig.text(x, y, main, fontsize=main_size, rotation=rotation,
-             ha='center', va='center', transform=_t(sign * half_gap), **kwargs)
-    fig.text(x, y, sub, fontsize=sub_size, rotation=rotation,
-             ha='center', va='center', transform=_t(-sign * half_gap), **kwargs)
+    t_main = fig.text(x, y, main, fontsize=main_size, rotation=rotation,
+                      ha='center', va='center', transform=_t(sign * half_gap), **kwargs)
+    t_sub = fig.text(x, y, sub, fontsize=sub_size, rotation=rotation,
+                     ha='center', va='center', transform=_t(-sign * half_gap), **kwargs)
+    # Lets article_scale.to_article_scale re-seat the pair once it has set
+    # their final point sizes; the offset above is in points.
+    for role, text in (('main', t_main), ('sub', t_sub)):
+        text._stacked_label = {'group': id(t_main), 'role': role, 'sign': sign,
+                               'gap_scale': gap_scale}
