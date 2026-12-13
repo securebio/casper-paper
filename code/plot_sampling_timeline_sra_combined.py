@@ -533,18 +533,16 @@ def plot_sampling_timeline_sra_combined(save_path=None):
     _lo = min(ax_boxplot_mu.get_xlim()[0], ax_boxplot_sb.get_xlim()[0])
     _hi = max(ax_boxplot_mu.get_xlim()[1], ax_boxplot_sb.get_xlim()[1])
     _hi = _lo + (_hi - _lo) * 1.13
+    _N_X = 0.96  # centre of the count column, in axes fraction
     for _ax, _locs, _df in ((ax_boxplot_mu, mu_locations, mu_df),
                             (ax_boxplot_sb, sb_locations, sb_df)):
         _ax.set_xlim(_lo, _hi)
         for _idx, _site in enumerate(_locs):
             _n = int((_df['site_name'] == _site).sum())
             if _n:
-                _ax.text(0.995, _idx, str(_n), transform=_ax.get_yaxis_transform(),
-                         ha='right', va='center', fontsize=FONT_SIZE_LARGE,
-                         color='#333333', zorder=5)
-    ax_boxplot_mu.text(0.995, 1.0, 'n', transform=ax_boxplot_mu.transAxes,
-                       ha='right', va='bottom', fontsize=FONT_SIZE_LARGE,
-                       style='italic', color='#333333', zorder=11)
+                _ax.text(_N_X, _idx, str(_n), transform=_ax.get_yaxis_transform(),
+                         ha='center', va='center', fontsize=FONT_SIZE_LARGE,
+                         color='black', zorder=5)
 
     # Add title boxes with gray backgrounds
     from matplotlib.patches import Rectangle
@@ -580,6 +578,11 @@ def plot_sampling_timeline_sra_combined(save_path=None):
             ha='center', va='center', zorder=10)
     fig.text(title_x_mu_boxplot, title_y_mu, 'MU-sequenced',
             fontsize=FONT_SIZE_LARGE + 2, weight='normal',
+            ha='center', va='center', zorder=10)
+    # Header of the sample-count column, drawn like the strip titles so it
+    # sits above the shaded strip.
+    fig.text(bbox_boxplot_mu.x0 + _N_X * bbox_boxplot_mu.width, title_y_mu, 'n',
+            fontsize=FONT_SIZE_LARGE, color='black',
             ha='center', va='center', zorder=10)
 
     # SB row
