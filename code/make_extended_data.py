@@ -1,0 +1,370 @@
+#!/usr/bin/env python3
+"""Final-submission Extended Data Figures 1-8 and Tables 1-2.
+
+    python code/make_extended_data.py            # everything
+    python code/make_extended_data.py 2 6        # selected figures
+    python code/make_extended_data.py t1 t2      # the tables only
+
+Writes figures/final/Extended_Data_Fig_N.pdf (vector, editable TrueType text,
+180 mm wide, at most 225 mm tall, type 6 pt or larger) with a 300 dpi PNG
+beside each, source_data/Source_Data_Extended_Data_Fig_N.xlsx, and
+figures/final/Extended_Data_Table_N.pdf/.png typeset from the TSVs in
+tables/. The existing figures/*.png are not touched. Each figure is drawn by
+the function run_all.py uses, with article mode on, then converted to journal
+size by article_scale. Checks are written to
+figures/final/report_extended_data.json.
+"""
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+
+import matplotlib.pyplot as plt  # noqa: E402
+
+CODE_DIR = Path(__file__).resolve().parent
+REPO_ROOT = CODE_DIR.parent
+FINAL = REPO_ROOT / "figures" / "final"
+SOURCE = REPO_ROOT / "source_data"
+TABLES = REPO_ROOT / "tables"
+BENCHMARK = REPO_ROOT / "benchmark"
+
+sys.path.insert(0, str(CODE_DIR))
+
+import plot_config  # noqa: E402,F401
+import article_scale  # noqa: E402
+import source_data  # noqa: E402
+from make_final_figures import pdf_checks  # noqa: E402
+
+WIDTH_MM = 180.0
+MAX_HEIGHT_MM = 225.0   # an A4 page less margins and a legend
+
+
+# --- Figures -------------------------------------------------------------------------
+
+def ed_fig_1():
+    from data_loaders import load_all_site_data
+    from plot_read_pairs_timeseries_all import plot_read_pairs_timeseries_all
+    return plot_read_pairs_timeseries_all(load_all_site_data())[0]
+
+
+def ed_fig_2():
+    from data_loaders import load_all_kraken_data
+    from plot_taxonomic_composition_timeseries_all import (
+        plot_taxonomic_composition_timeseries_all,
+    )
+    return plot_taxonomic_composition_timeseries_all(load_all_kraken_data())[0]
+
+
+def ed_fig_3():
+    sys.path.insert(0, str(BENCHMARK))
+    import pandas as pd
+    from assignment_evaluation.plot_composition import (
+        COLLAPSE, PANEL_LABEL, POSITIVE_LABEL, POSITIVE_ORDER, POSITIVE_PANELS,
+        load_resolution, percentages, plot_pipeline_benchmark,
+    )
+    resolution = load_resolution()
+    pct = percentages(resolution)
+    rows = []
+    for panel in POSITIVE_PANELS:
+        arm = resolution[resolution["panel"] == panel]
+        for order, category in enumerate(POSITIVE_ORDER, start=1):
+            part = arm[arm["category"].map(COLLAPSE) == category]
+            rows.append({
+                "panel": PANEL_LABEL[panel], "stack_order": order,
+                "read_outcome": POSITIVE_LABEL[category],
+                "n_read_pairs": int(part["n_reads"].sum()),
+                "n_read_pairs_simulated": int(arm["n_allocated"].iloc[0]),
+                "percent_of_simulated_read_pairs": pct[panel][category],
+            })
+    source_data.record(
+        "ED3", pd.DataFrame(rows),
+        description=("Read-level outcome of the vertebrate-infecting virus workflow on "
+                     "simulated reads: stacked bars, one per panel of reference genomes "
+                     "(in the reference index, or of the same species but absent from "
+                     "it). Each read pair is counted at the finest rank its assignment "
+                     "gets right; Incorrect pools reads assigned no finer than family, "
+                     "assigned to the wrong lineage, or not recovered. stack_order runs "
+                     "from the bottom of each bar."),
+        source=("This study: simulated reads scored in benchmark/results/ "
+                "(resolution.csv). Licence CC BY 4.0."))
+    # The benchmark module sets its own rcParams; keep the article font settings.
+    keep = {k: matplotlib.rcParams[k] for k in (
+        "pdf.fonttype", "ps.fonttype", "font.family", "font.sans-serif",
+        "mathtext.fontset", "mathtext.rm", "mathtext.it", "mathtext.bf")}
+    fig = plot_pipeline_benchmark(resolution, layout="wide")
+    matplotlib.rcParams.update(keep)
+    return fig
+
+
+def ed_fig_4():
+    from data_loaders import load_all_vv_family_data
+    from plot_vv_family_timeseries_all import plot_vv_family_timeseries_all
+    return plot_vv_family_timeseries_all(load_all_vv_family_data())[0]
+
+
+def _pathogen_series(keys):
+    from data_loaders import NWSS_PATHOGEN_MAP, load_mgs_pathogen_data
+    out = {}
+    for key in keys:
+        data = load_mgs_pathogen_data(taxids=NWSS_PATHOGEN_MAP[key]["taxids"])
+        if not data.empty:
+            out[key] = data
+    return out
+
+
+def ed_fig_5():
+    from data_loaders import (
+        load_clinical_positives_tests_data, load_mgs_nwss_matches, load_nwss_data,
+    )
+    from plot_boston_protocol_comparison import (
+        PATHOGEN_KEYS, SITES, plot_boston_protocol_comparison,
+    )
+    matches = load_mgs_nwss_matches()
+    sewersheds = sorted({
+        int(sid)
+        for _, row in matches[matches["site_name"].isin(SITES)].iterrows()
+        for sid in row["sewershed_ids"]
+    })
+    nwss = {key: df[df["sewershed_id"].isin(sewersheds)].copy()
+            for key, df in load_nwss_data().items()}
+    # No table_path: tables/boston_protocol_comparison*.tsv belong to run_all.py.
+    return plot_boston_protocol_comparison(
+        _pathogen_series(PATHOGEN_KEYS), nwss, load_clinical_positives_tests_data())[0]
+
+
+def ed_fig_6():
+    from plot_vv_pathogen_read_counts import plot_vv_pathogen_read_counts
+    return plot_vv_pathogen_read_counts()
+
+
+def ed_fig_7():
+    from data_loaders import load_mgs_nwss_matches, load_nwss_data
+    from plot_mgs_pcr_supplementary_all import (
+        _build_site_info_dict, plot_mgs_pcr_supplementary_all,
+    )
+    return plot_mgs_pcr_supplementary_all(
+        _pathogen_series(["sars-cov-2", "influenza_a", "rsv"]), load_nwss_data(),
+        _build_site_info_dict(load_mgs_nwss_matches()))[0]
+
+
+def ed_fig_8():
+    from data_loaders import load_clinical_positives_tests_data, load_sample_metadata
+    from plot_clinical_testing_supplement import (
+        PATHOGENS_TO_PLOT, load_clinical_testing_data, plot_clinical_testing_supplement,
+    )
+    return plot_clinical_testing_supplement(
+        mgs_data_dict=_pathogen_series(PATHOGENS_TO_PLOT),
+        clinical_time_series=load_clinical_positives_tests_data(filter_test_types=True),
+        clinical_testing_data=load_clinical_testing_data(),
+        metadata=load_sample_metadata())[0]
+
+
+FIGURES = {
+    1: (ed_fig_1, "Read pairs per library over time, by site and sequencing laboratory"),
+    2: (ed_fig_2, "Taxonomic composition over time, by site"),
+    3: (ed_fig_3, "Read-level accuracy of the vertebrate-infecting virus workflow on "
+                  "simulated reads"),
+    4: (ed_fig_4, "Vertebrate-infecting virus family composition over time, by site"),
+    5: (ed_fig_5, "Paired comparison of the University of Missouri and SecureBio protocols "
+                  "at Boston Deer Island"),
+    6: (ed_fig_6, "Read pairs assigned to select pathogen clades over time"),
+    7: (ed_fig_7, "Wastewater sequencing compared with wastewater PCR for all paired sites"),
+    8: (ed_fig_8, "Clinical respiratory virus testing at Massachusetts General Hospital"),
+}
+
+
+def make_figure(n):
+    build, title = FIGURES[n]
+    print(f"Extended Data Fig. {n}: drawing")
+    source_data.reset()
+    fig = build()
+    report = article_scale.save_article_figure(
+        fig, FINAL / f"Extended_Data_Fig_{n}.pdf",
+        width_mm=WIDTH_MM, max_height_mm=MAX_HEIGHT_MM)
+    report.update(pdf_checks(report["pdf"]))
+    check(report)
+    prefix = f"ED{n}"
+    if source_data.sheets_for(prefix):
+        report["source_data"] = source_data.write_workbook(
+            n, SOURCE / f"Source_Data_Extended_Data_Fig_{n}.xlsx", title,
+            prefix=prefix, label=f"Extended Data Fig. {n}",
+            script="code/make_extended_data.py", recorded_order=True)
+        report["source_data"]["path"] = str(
+            Path(report["source_data"]["path"]).relative_to(REPO_ROOT))
+    plt.close("all")
+    return report
+
+
+# --- Tables --------------------------------------------------------------------------
+
+TABLE_FILES = {
+    1: (TABLES / "nwss_correlation_table.tsv",
+        "Spearman correlations, wastewater sequencing against wastewater PCR"),
+    2: (TABLES / "clinical_correlation_table.tsv",
+        "Spearman correlations, wastewater sequencing against MGH clinical testing"),
+}
+
+TABLE_FONT_PT = 7.0
+TABLE_ROW_PT = 11.0     # baseline to baseline
+TABLE_PAD_PT = 4.0      # each side of a column
+TABLE_RULE_PT = 0.5
+
+
+def read_table(path):
+    """The TSV as strings, exactly as written: no type inference, no rounding."""
+    import pandas as pd
+    return pd.read_csv(path, sep="\t", dtype=str, keep_default_na=False, na_filter=False)
+
+
+def make_table(n):
+    """Typeset tables/<name>.tsv: header and cells verbatim, three thin rules, no fills."""
+    from matplotlib.font_manager import FontProperties
+    from matplotlib.textpath import TextPath
+
+    path, _ = TABLE_FILES[n]
+    frame = read_table(path)
+    header = list(frame.columns)
+    rows = frame.values.tolist()
+    print(f"Extended Data Table {n}: {path.relative_to(REPO_ROOT)}, {len(rows)} rows")
+
+    family = article_scale.article_font_family()
+    regular = FontProperties(family=family, size=TABLE_FONT_PT)
+    bold = FontProperties(family=family, size=TABLE_FONT_PT, weight="bold")
+
+    def width_pt(text, prop):
+        return TextPath((0, 0), text, prop=prop).get_extents().width if text else 0.0
+
+    col_w = [max([width_pt(header[j], bold)] + [width_pt(r[j], regular) for r in rows])
+             + 2 * TABLE_PAD_PT for j in range(len(header))]
+    total_w = sum(col_w)
+    max_w = WIDTH_MM / 25.4 * 72
+    if total_w > max_w:
+        raise RuntimeError(f"Table {n} is {total_w / 72 * 25.4:.1f} mm wide at "
+                           f"{TABLE_FONT_PT} pt; it does not fit {WIDTH_MM} mm")
+    total_h = (len(rows) + 1) * TABLE_ROW_PT + 2 * TABLE_RULE_PT + 3.0
+
+    fig = plt.figure(figsize=(total_w / 72, total_h / 72))
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_xlim(0, total_w)
+    ax.set_ylim(0, total_h)
+    ax.axis("off")
+
+    top = total_h - TABLE_RULE_PT
+    # First column left-aligned (site names); the rest centred under their headers.
+    x_edges = [0.0]
+    for w in col_w:
+        x_edges.append(x_edges[-1] + w)
+
+    def put(j, y, text, prop):
+        if j == 0:
+            ax.text(x_edges[j] + TABLE_PAD_PT, y, text, fontproperties=prop,
+                    ha="left", va="center", color="black")
+        else:
+            ax.text((x_edges[j] + x_edges[j + 1]) / 2, y, text, fontproperties=prop,
+                    ha="center", va="center", color="black")
+
+    y = top - 1.0 - TABLE_ROW_PT / 2
+    for j, text in enumerate(header):
+        put(j, y, text, bold)
+    rule_y = [top, top - 1.0 - TABLE_ROW_PT, TABLE_RULE_PT]
+    for row in rows:
+        y -= TABLE_ROW_PT
+        for j, text in enumerate(row):
+            put(j, y - 1.0, text, regular)
+    for ry in rule_y:
+        ax.plot([0, total_w], [ry, ry], color="black", linewidth=TABLE_RULE_PT,
+                solid_capstyle="butt", clip_on=False)
+
+    pdf_path = FINAL / f"Extended_Data_Table_{n}.pdf"
+    min_size, small, n_text = article_scale.text_report(fig)
+    fig.savefig(pdf_path)
+    fig.savefig(pdf_path.with_suffix(".png"), dpi=300)
+    plt.close(fig)
+
+    report = {
+        "pdf": str(pdf_path), "png": str(pdf_path.with_suffix(".png")),
+        "width_mm": total_w / 72 * 25.4, "height_mm": total_h / 72 * 25.4,
+        "min_fontsize": min_size, "n_text": n_text, "below_minimum": small,
+        "font": family, "tsv": str(path.relative_to(REPO_ROOT)),
+        "rows": len(rows), "columns": header,
+    }
+    report.update(pdf_checks(pdf_path))
+    assert not small, small
+    assert report["width_mm"] <= WIDTH_MM + 0.05, report["width_mm"]
+    assert report["height_mm"] <= MAX_HEIGHT_MM, report["height_mm"]
+    check_fonts(report)
+    # Every header and cell string is in the PDF, in order, unchanged.
+    assert n_text == (len(rows) + 1) * len(header) - sum(
+        1 for r in [header] + rows for c in r if not c.strip()), n_text
+    return report
+
+
+# --- Checks --------------------------------------------------------------------------
+
+def check_fonts(report):
+    """Every embedded font is a subset TrueType Arial; nothing is Type 3."""
+    fonts = report.get("fonts")
+    if fonts is None:
+        return
+    lines = [line for line in fonts.splitlines()[2:] if line.strip()]
+    assert lines, "no fonts embedded: text is not live"
+    for line in lines:
+        assert "TrueType" in line, f"non-TrueType font: {line}"
+        assert "Arial" in line.split()[0], f"non-Arial font: {line}"
+        assert " yes " in line, f"font not embedded: {line}"
+
+
+def check(report):
+    assert not report["below_minimum"], report["below_minimum"]
+    assert report["min_fontsize"] >= article_scale.ARTICLE_FONT_MIN - 1e-6
+    assert abs(report["width_mm"] - WIDTH_MM) < 0.05, report["width_mm"]
+    assert report["height_mm"] <= MAX_HEIGHT_MM, report["height_mm"]
+    if "page_mm" in report:
+        assert abs(report["page_mm"][0] - WIDTH_MM) < 0.1, report["page_mm"]
+        assert report["page_mm"][1] <= MAX_HEIGHT_MM + 0.1, report["page_mm"]
+    check_fonts(report)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("items", nargs="*",
+                        help="figure numbers (1-8) and/or t1, t2; default all")
+    args = parser.parse_args(argv)
+    items = [i.lower() for i in args.items] or (
+        [str(n) for n in sorted(FIGURES)] + [f"t{n}" for n in sorted(TABLE_FILES)])
+
+    article_scale.set_figure_mode("article")
+    source_data.enable()
+    FINAL.mkdir(parents=True, exist_ok=True)
+
+    report_path = FINAL / "report_extended_data.json"
+    reports = json.loads(report_path.read_text()) if report_path.exists() else {}
+    for item in items:
+        if item.startswith("t"):
+            key, report = f"table_{int(item[1:])}", make_table(int(item[1:]))
+        else:
+            key, report = f"fig_{int(item)}", make_figure(int(item))
+        for name in ("pdf", "png"):
+            report[name] = str(Path(report[name]).relative_to(REPO_ROOT))
+        reports[key] = report
+
+        print(f"  {report['width_mm']:.2f} x {report['height_mm']:.2f} mm; PDF page "
+              f"{report.get('page_mm')}; min font {report['min_fontsize']} pt; "
+              f"font {report['font']}")
+        print(report.get("fonts", ""))
+        if "source_data" in report:
+            sd = report["source_data"]
+            print(f"  {Path(sd['path']).name}: {sd['bytes'] / 1e6:.2f} MB; {sd['rows']}")
+
+    report_path.write_text(json.dumps(
+        dict(sorted(reports.items())), indent=1, default=str))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

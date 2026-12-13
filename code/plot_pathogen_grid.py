@@ -201,7 +201,8 @@ def render_pathogen_grid(value_col, linthresh, ylabel, tick_labeller,
                          y_floor_exp=0, ylabel_offset=0.06, save_path=None,
                          highlight_sites=None, df_pathogen=None,
                          row_top_rule=row_top_from_highlight_peak,
-                         linscale=DEFAULT_LINSCALE):
+                         linscale=DEFAULT_LINSCALE, source_sheet=None,
+                         source_value_name=None, source_description=None):
     """Draw the standalone 4x4 pathogen grid for one y quantity.
 
     Args:
@@ -255,7 +256,9 @@ def render_pathogen_grid(value_col, linthresh, ylabel, tick_labeller,
         plot_pathogen_panel_on_axis(
             axes[row, col], df_pathogen, taxid, label, pathogen_locations,
             highlight_sites, log_scale=True, value_col=value_col,
-            linthresh=linthresh,
+            linthresh=linthresh, source_sheet=source_sheet,
+            source_value_name=source_value_name or value_col,
+            source_description=source_description,
         )
         axes[row, col].set_yscale('symlog', linthresh=linthresh,
                                   linscale=linscale)

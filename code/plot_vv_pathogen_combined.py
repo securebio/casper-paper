@@ -114,7 +114,9 @@ def add_seasonal_shading(ax, date_min, date_max, alpha=0.3):
 def plot_pathogen_panel_on_axis(ax, mj_data, taxid, label, locations, highlight_sites,
                                  log_scale=True,
                                  normalize_by_site_median=False,
-                                 value_col=None, linthresh=1e-5, source_sheet=None):
+                                 value_col=None, linthresh=1e-5, source_sheet=None,
+                                 source_value_name='fold_change_from_site_median',
+                                 source_description=None):
     """
     Plot Tobamovirus-normalized abundance time series for a single pathogen.
 
@@ -191,8 +193,8 @@ def plot_pathogen_panel_on_axis(ax, mj_data, taxid, label, locations, highlight_
             pd.DataFrame({'pathogen': label, 'ncbi_taxid': taxid, 'site_name': site_name,
                           'sequencing_lab': lab, 'drawn_as': drawn_as, 'series': series,
                           'date': pd.to_datetime(pd.Series(list(dates))).to_numpy(),
-                          'fold_change_from_site_median': np.asarray(values, dtype=float)}),
-            description=('Pathogen dynamics: tobamovirus-normalized abundance (pathogen '
+                          source_value_name: np.asarray(values, dtype=float)}),
+            description=source_description or ('Pathogen dynamics: tobamovirus-normalized abundance (pathogen '
                          'clade read pairs / tobamovirus read pairs) divided by the site\'s '
                          'median non-zero value for that pathogen. series = "sample" for '
                          'the points (highlighted sites only) or "smoothed trend" for the '

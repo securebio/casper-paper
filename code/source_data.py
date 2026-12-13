@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Source Data export for the main figures.
+"""Source Data export for the main and Extended Data figures.
 
 The figure scripts call ``record(sheet, frame, ...)`` next to each plotting
 call, handing over the same values they draw. Recording is off unless
@@ -81,9 +81,15 @@ def sheets_for(prefix):
                        if name.startswith(prefix))
 
 
-def write_workbook(figure_number, path, title):
-    """Write Source_Data_Fig_N.xlsx from everything recorded under 'FigN'."""
-    prefix = f'Fig{figure_number}'
+def write_workbook(figure_number, path, title, prefix=None, label=None,
+                   script='code/make_final_figures.py', recorded_order=False):
+    """Write Source_Data_Fig_N.xlsx from everything recorded under 'FigN'.
+
+    Extended Data figures pass ``prefix='EDN'`` and ``label='Extended Data Fig. N'``.
+    Sheets are ordered by panel letter, or as recorded with ``recorded_order``.
+    """
+    prefix = prefix or f'Fig{figure_number}'
+    label = label or f'Figure {figure_number}'
     sheets = sheets_for(prefix)
     if not sheets:
         raise RuntimeError(f'No source data recorded for {prefix}')
@@ -92,7 +98,9 @@ def write_workbook(figure_number, path, title):
 
     frames = OrderedDict()
     readme_rows = []
-    for name in sorted(sheets, key=lambda n: (n[:len(prefix) + 1], len(n), n)):
+    names = (list(sheets) if recorded_order
+             else sorted(sheets, key=lambda n: (n[:len(prefix) + 1], len(n), n)))
+    for name in names:
         entry = sheets[name]
         frame = _tidy(pd.concat(entry['frames'], ignore_index=True, sort=False))
         frames[name] = frame
@@ -107,8 +115,8 @@ def write_workbook(figure_number, path, title):
     header = pd.DataFrame({
         'sheet': ['About'],
         'contents': [
-            f'Source Data for Figure {figure_number}: {title}. Each sheet holds the values '
-            f'plotted in one panel, written by code/make_final_figures.py from the same '
+            f'Source Data for {label}: {title}. Each sheet holds the values '
+            f'plotted in one panel, written by {script} from the same '
             f'data frames the plotting calls receive. Dates are ISO 8601. Site names are '
             f'the public names used in the paper; MU = University of Missouri, '
             f'SB = SecureBio (the laboratory that processed and sequenced the sample).'],

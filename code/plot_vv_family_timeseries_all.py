@@ -14,6 +14,7 @@ from matplotlib.patches import Rectangle
 sys.path.insert(0, str(Path(__file__).parent))
 from plot_config import *
 from plot_config import _state_from_site_name
+import source_data
 
 # Import data loading functions
 from data_loaders import (
@@ -138,7 +139,9 @@ def plot_vv_family_timeseries_all(vv_family_data, save_path=None, n_top_families
         ncols,
         figure=fig,
         height_ratios=[header_height/row_height] + [1]*nrows_mu + [header_height/row_height] + [1]*nrows_sb,
-        hspace=0.35,
+        # At journal size the type is larger relative to the panels, so
+        # rows need more room between an axis and the title below it.
+        hspace=0.55 if is_article_mode() else 0.35,
         wspace=0.15,
         left=0.08,
         right=0.98,
@@ -164,6 +167,31 @@ def plot_vv_family_timeseries_all(vv_family_data, save_path=None, n_top_families
     # Filter data by sequencing lab for each section
     mu_agg = df_agg[df_agg['sequencing_lab'] == 'MU']
     sb_agg = df_agg[df_agg['sequencing_lab'] == 'SB']
+
+    _order = {(lab, s): i + 1 for i, (lab, s) in enumerate(
+        [('MU', s) for s in mu_sites] + [('SB', s) for s in sb_sites])}
+    _rows = df_agg.copy()
+    _rows['panel_order'] = [
+        _order.get(k) for k in zip(_rows['sequencing_lab'], _rows['site_name'])]
+    _rows['stack_order'] = _rows['family_display'].map(
+        {f: i + 1 for i, f in enumerate(all_families)})
+    _keep = ['panel_order', 'sequencing_lab', 'site_name', 'date']
+    if 'sra_accession' in _rows.columns:
+        _keep.append('sra_accession')
+    source_data.record(
+        'ED4',
+        _rows.dropna(subset=['panel_order']).sort_values(
+            ['panel_order', 'date', 'stack_order'])[
+                _keep + ['stack_order', 'family_display', 'family_fraction']].rename(
+                    columns={'family_display': 'virus_family',
+                             'family_fraction': 'relative_abundance'}),
+        description=('Vertebrate-infecting virus (VV) family composition over time: one '
+                     'stacked bar per sample, one panel per site and sequencing laboratory '
+                     '(panel_order runs left to right, top to bottom; MU-sequenced panels '
+                     'first). relative_abundance is the share of the sample\'s VV read '
+                     'pairs assigned to the family; the nine most abundant families '
+                     'overall are shown and the rest pooled as Other. stack_order runs '
+                     'from the bottom of each bar.'))
 
     # Plot MU sites (no date labels - they go on SB section only)
     _plot_sites_on_axes(axes_mu, mu_sites, mu_agg, all_families, family_colors,
