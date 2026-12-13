@@ -171,7 +171,7 @@ def add_cluster_offsets(coords_df, radius=CLUSTER_RADIUS):
     return df
 
 
-def plot_us_sampling_map(coords_df, save_path=None):
+def plot_us_sampling_map(coords_df, save_path=None, graticule=None):
     """
     Plot US map with sampling sites using cartopy.
 
@@ -186,6 +186,9 @@ def plot_us_sampling_map(coords_df, save_path=None):
     Args:
         coords_df: DataFrame from load_site_coordinates()
         save_path: Optional path to save figure
+        graticule: Draw labelled latitude/longitude lines. Defaults to on for
+            the journal-size figure (plot_config.is_article_mode()) and off
+            otherwise, which leaves figures/sampling_map.png as it was.
 
     Returns:
         fig, ax_main: Matplotlib figure and map axes
@@ -277,6 +280,31 @@ def plot_us_sampling_map(coords_df, save_path=None):
     ax_main.set_xticks([])
     ax_main.set_yticks([])
 
+    if graticule is None:
+        graticule = is_article_mode()
+    if graticule:
+        # Meridians every 10 degrees and parallels every 5, labelled on the
+        # bottom and left edges. Drawn above the white state fill (zorder 1)
+        # and below the national outline, halos, markers and labels. Sizes are
+        # final point sizes: cartopy builds these artists at draw time, so
+        # article_scale leaves them alone.
+        import matplotlib.ticker as mticker
+        from cartopy.mpl.ticker import LatitudeFormatter, LongitudeFormatter
+        gl = ax_main.gridlines(
+            crs=ccrs.PlateCarree(), draw_labels={'bottom': 'x', 'left': 'y'},
+            linewidth=0.35, color='#d0d0d0', linestyle=(0, (4, 3)), zorder=1.4,
+            x_inline=False, y_inline=False, rotate_labels=False)
+        gl.xlocator = mticker.FixedLocator(range(-130, -50, 10))
+        gl.ylocator = mticker.FixedLocator(range(20, 60, 5))
+        gl.xformatter = LongitudeFormatter(number_format='.0f')
+        gl.yformatter = LatitudeFormatter(number_format='.0f')
+        label_style = {'size': ARTICLE_FONT_MIN, 'color': '#333333'}
+        gl.xlabel_style = label_style
+        gl.ylabel_style = label_style
+        gl.xpadding = 3
+        gl.ypadding = 3
+        gl._article_final = True
+
     # Sites whose exact location is not disclosed get a diffuse halo, drawn once
     # per city at the centroid so the haze reads as location uncertainty rather
     # than as one blob per site.
@@ -358,7 +386,12 @@ def plot_us_sampling_map(coords_df, save_path=None):
 
     common = dict(frameon=False, fontsize=FONT_SIZE_LARGE, labelspacing=0.7,
                   handletextpad=0.1, borderpad=0.0)
-    title_font = FontProperties(family=LEGEND_TITLE_FONT_FAMILY, weight='bold',
+    # The journal wants one sans-serif face with live text, so the final
+    # figure uses the figure font for the keys instead of Avenir.
+    legend_family = plt.rcParams['font.sans-serif'] if is_article_mode() else LEGEND_FONT_FAMILY
+    title_family = (plt.rcParams['font.sans-serif'] if is_article_mode()
+                    else LEGEND_TITLE_FONT_FAMILY)
+    title_font = FontProperties(family=title_family, weight='bold',
                                 size=FONT_SIZE_LARGE)
 
     # Both keys stack just outside the right edge of the map, processing
@@ -384,11 +417,53 @@ def plot_us_sampling_map(coords_df, save_path=None):
         # left-aligned column of swatches.
         legend._legend_box.align = 'left'
         for text in legend.get_texts():
-            text.set_fontfamily(LEGEND_FONT_FAMILY)
+            text.set_fontfamily(legend_family)
+
+    if is_article_mode():
+        # Panel letter for the assembled Figure 1 (panel b is a schematic
+        # made outside this repository).
+        fig.text(0.0, 1.0, 'a', fontsize=FONT_SIZE_LARGE + 8, fontweight='bold',
+                 ha='left', va='top')
+
+    _record_source_data(df_conus)
 
     if save_path:
         save_figure(fig, save_path)
 
     return fig, ax_main
+
+
+def _record_source_data(df_conus):
+    """Source Data for the map: one row per site, at the position drawn."""
+    import source_data
+    out = df_conus.copy()
+    diffuse = out['map_label'].isin(DIFFUSE_LABELS)
+    # Undisclosed locations are drawn once per city as a halo at the
+    # approximate centroid; every other site is drawn at lat_plot/lon_plot.
+    out['plotted_latitude_deg_N'] = np.where(diffuse, out['lat'], out['lat_plot']).round(4)
+    out['plotted_longitude_deg_E'] = np.where(diffuse, out['lon'], out['lon_plot']).round(4)
+    clustered = out.groupby('map_label')['site_name'].transform('size') > 1
+    out['position_note'] = np.select(
+        [diffuse, clustered],
+        ['Approximate location only (exact site not disclosed); drawn as a diffuse halo',
+         'City centroid plus a small display offset so co-located sites are all visible'],
+        default='City centroid')
+    out['location_type'] = out['loc_type']
+    out['marker_shape'] = np.where(
+        diffuse, 'halo', out['loc_type'].map(loc_type_marker).map(
+            {'o': 'circle', '^': 'triangle', 's': 'square'}))
+    out['processing_laboratory'] = out['labs'].map(lambda v: ' + '.join(v))
+    source_data.record(
+        'Fig1a',
+        out[['site_name', 'map_label', 'state', 'location_type', 'marker_shape',
+             'processing_laboratory', 'plotted_latitude_deg_N',
+             'plotted_longitude_deg_E', 'position_note']].rename(
+                 columns={'map_label': 'city_label_on_map'}),
+        description=('Sampling sites on the map: one row per site with the coordinates at '
+                     'which its marker is drawn (decimal degrees, WGS84; map projection '
+                     'Albers equal-area conic). Coordinates are city centroids, not '
+                     'facility locations; see position_note. Marker fill gives the '
+                     'processing laboratory (MU = University of Missouri, SB = SecureBio).'),
+        source=source_data.SOURCES['casper'] + ' Base map: Natural Earth (public domain).')
 
 

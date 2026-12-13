@@ -17,6 +17,7 @@ from matplotlib.lines import Line2D
 sys.path.insert(0, str(Path(__file__).parent))
 from plot_config import *
 from plot_config import _state_from_site_name
+import source_data
 
 # Import data loading functions
 from data_loaders import (
@@ -67,6 +68,14 @@ def plot_casper_cumulative_on_axis(ax, site_data):
     pivot_cumsum = pivot.cumsum()
     state_totals = pivot_cumsum.iloc[-1].sort_values(ascending=False)
     pivot_cumsum = pivot_cumsum[state_totals.index]
+    source_data.record(
+        'Fig2c',
+        pivot_cumsum.rename(columns=STATE_ABBREVIATIONS).rename_axis(columns='state')
+        .stack().rename('cumulative_read_pairs').reset_index()
+        .rename(columns={'date': 'collection_date'}),
+        description=('Cumulative CASPER read pairs by sample collection date, per state '
+                     '(the stacked areas; stacking order bottom to top is IL, MA, CA, MO, '
+                     'ID, FL, IA, OK, NY).'))
     state_abbrev_labels = [STATE_ABBREVIATIONS.get(state, state) for state in pivot_cumsum.columns]
     ax.stackplot(pivot_cumsum.index, *[pivot_cumsum[col] for col in pivot_cumsum.columns],
                  labels=state_abbrev_labels,
@@ -135,6 +144,20 @@ def plot_sra_panel_on_axis(ax, timeline_data, by_collection_date=False, category
         casper_total = total_data['cumulative_mbases'][all_dates >= combined_start_date]
         ax.fill_between(casper_dates, casper_other, casper_total,
                        label=casper_label, color=casper_color, alpha=0.8)
+        source_data.record(
+            'Fig2d',
+            pd.DataFrame({
+                'collection_month': all_dates,
+                'cumulative_bases_other_Tb': other_data.to_numpy() / 1e6,
+                'cumulative_bases_CASPER_Tb': combined_casper.to_numpy() / 1e6,
+                'cumulative_bases_total_Tb': total_data['cumulative_mbases'].to_numpy() / 1e6,
+            }),
+            description=('Cumulative bases of wastewater metagenomic sequencing on the NCBI '
+                         'SRA by sample collection month: CASPER (BioProjects PRJNA1247874 '
+                         'and PRJNA1198001) and all other submitters. The CASPER area is '
+                         'drawn from its first month onward. The bracket gives the CASPER '
+                         'share of the final total.'),
+            source=source_data.SOURCES['sra'])
         final_total = total_data['cumulative_mbases'].iloc[-1]
         final_combined_casper = combined_casper.iloc[-1]
         casper_pct = 100 * final_combined_casper / final_total if final_total > 0 else 0
@@ -475,6 +498,26 @@ def plot_sampling_timeline_sra_combined(save_path=None):
     mu_df = df[df['sequencing_lab'] == 'MU']
     sb_df = df[df['sequencing_lab'] != 'MU']
 
+    for _lab_label, _locs, _lab_df in (('MU', mu_locations, mu_df),
+                                       ('SB', sb_locations, sb_df)):
+        _rows = _lab_df[_lab_df['site_name'].isin(_locs)].copy()
+        _rows['row_order'] = _rows['site_name'].map({s: i + 1 for i, s in enumerate(_locs)})
+        _rows = _rows.sort_values(['row_order', 'date'])
+        _rows['panel_block'] = f'{_lab_label}-sequenced'
+        _base = ['panel_block', 'row_order', 'site_name', 'state', 'sequencing_lab',
+                 'sra_accession']
+        source_data.record(
+            'Fig2a', _rows[_base + ['date']].rename(columns={'date': 'collection_date'}),
+            description=('Sample collection timeline: one row per sequenced sample (one '
+                         'dot), by site and sequencing laboratory. sra_accession is the '
+                         'NCBI BioSample accession used as the sample key in data/.'))
+        source_data.record(
+            'Fig2b', _rows[_base + ['total_read_pairs']],
+            description=('Read pairs per sample (the points). Boxes show the median and '
+                         'interquartile range of these values per site and laboratory, '
+                         'whiskers 1.5 x IQR (matplotlib default); outliers are not drawn '
+                         'as fliers but appear among the points.'))
+
     _plot_timeline_panel(ax_timeline_mu, mu_locations, mu_df, location_stats,
                         date_range=(date_min_padded, date_max_padded, date_range),
                         show_xlabel=False, show_bottom_spine=False)
@@ -691,6 +734,31 @@ def plot_sampling_timeline_sra_combined(save_path=None):
                          color=cost_color, linewidth=1.5, linestyle='--', zorder=1)
     ax_median_bp.plot(sb_data['parsed_date'], sb_data['y_values'],
                      color=cost_color, linewidth=1.5, linestyle='--', zorder=1)
+
+    _other = _lit_df[~_lit_df['bioproject'].isin(CASPER_BIOPROJECTS)].dropna(
+        subset=['date', 'y_val'])
+    source_data.record(
+        'Fig2e',
+        pd.concat([
+            _other.assign(series='Other studies (median sample depth)'),
+            _justen.assign(series='CASPER, this study (median sample depth)'),
+        ])[['series', 'Citation', 'bioproject', 'date', 'y_val']].rename(columns={
+            'Citation': 'study', 'date': 'publication_date',
+            'y_val': 'median_bases_per_sample'}),
+        description=('Points: median untargeted sequencing depth per sample (bases) of '
+                     'published wastewater metagenomic studies, by publication date. '
+                     'Line (sheet Fig2e_cost): bases obtainable per US$100.'),
+        source=source_data.SOURCES['lit'])
+    source_data.record(
+        'Fig2e_cost',
+        pd.concat([nhgri_data, sb_data])[['parsed_date', 'cost_per_mb', 'y_values', 'Source']]
+        .rename(columns={'parsed_date': 'date', 'cost_per_mb': 'cost_per_megabase_USD',
+                         'y_values': 'bases_per_100_USD', 'Source': 'source'})
+        .assign(line_style=lambda d: d['source'].str.strip().map(
+            {'NHGRI': 'solid', 'estimated': 'dashed'})),
+        description=('Sequencing cost line in panel e: bases per US$100, computed as '
+                     '100 / (cost per megabase) x 1e6. Solid = NHGRI; dashed = estimated.'),
+        source=source_data.SOURCES['nhgri'])
 
     scatter_labels = [(l if l != 'Other' else 'Other studies') for l in existing_labels[::-1]]
     all_handles = existing_handles[::-1]
