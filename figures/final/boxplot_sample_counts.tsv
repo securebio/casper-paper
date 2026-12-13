@@ -1,0 +1,30 @@
+site_name	sequencing_lab	n_table_1	n_in_Fig2b	n_in_Fig3d	n_in_Fig4b	all_equal_table_1
+Boise RWF, ID	MU	57	57	57	57	True
+Boston DITP North, MA	MU	65	65	65	65	True
+Boston DITP North, MA	SB	44	44	44	44	True
+Boston DITP South, MA	MU	65	65	65	65	True
+Boston DITP South, MA	SB	44	44	44	44	True
+Central Oklahoma (OK-A), OK	MU	20	20	20	20	True
+Central Oklahoma (OK-B), OK	MU	20	20	20	20	True
+Chicago (CHI-A), IL	MU	69	69	69	69	True
+Chicago (CHI-B), IL	MU	63	63	63	63	True
+Chicago (CHI-C), IL	MU	52	52	52	52	True
+Chicago (CHI-D1), IL	MU	63	63	63	63	True
+Chicago (CHI-D2), IL	MU	63	63	63	63	True
+Chicago (CHI-D3), IL	MU	6	6	6	6	True
+Columbia WWTP, MO	MU	106	106	106	106	True
+Kansas City Blue River WWTP, MO	MU	21	21	21	21	True
+Kansas City Westside WWTP, MO	MU	12	12	12	12	True
+Miami-Dade CDWWTP, FL	SB	40	40	40	40	True
+Milan WWTF, MO	MU	31	31	31	31	True
+Monett WWTP, MO	MU	29	29	29	29	True
+NYC (Hospital A), NY	MU	10	10	10	10	True
+NYC (Hospital B), NY	MU	23	23	23	23	True
+NYC (Hospital C), NY	MU	8	8	8	8	True
+NYC (Hospital D), NY	MU	16	16	16	16	True
+Ontario, CA	MU	28	28	28	28	True
+Ottumwa WPCF, IA	MU	46	46	46	46	True
+Palo Alto RWQCP, CA	MU	18	18	18	18	True
+Riverside WQCP, CA	MU	96	96	96	96	True
+Sacramento, CA	MU	18	18	18	18	True
+Southern California, CA	MU	73	73	73	73	True
