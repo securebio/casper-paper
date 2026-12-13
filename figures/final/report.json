@@ -31,14 +31,14 @@
   "width_mm": 180.00000000000003,
   "height_mm": 158.3584710260471,
   "min_fontsize": 7.0,
-  "n_text": 109,
+  "n_text": 139,
   "below_minimum": [],
   "font": "Arial",
   "page_mm": [
    180.0,
    158.36
   ],
-  "fonts": "name                                 type              encoding         emb sub uni object ID\n------------------------------------ ----------------- ---------------- --- --- --- ---------\nDWDJWZ+Arial-BoldMT                  CID TrueType      Identity-H       yes yes yes     74  0\nECCVLO+ArialMT                       CID TrueType      Identity-H       yes yes yes     81  0\n",
+  "fonts": "name                                 type              encoding         emb sub uni object ID\n------------------------------------ ----------------- ---------------- --- --- --- ---------\nDWDJWZ+Arial-BoldMT                  CID TrueType      Identity-H       yes yes yes     74  0\nDILQTA+Arial-ItalicMT                CID TrueType      Identity-H       yes yes yes     81  0\nFJGKBR+ArialMT                       CID TrueType      Identity-H       yes yes yes     88  0\n",
   "source_data": {
    "path": "source_data/Source_Data_Fig_2.xlsx",
    "sheets": [
@@ -58,7 +58,7 @@
     "Fig2e": 22,
     "Fig2e_cost": 49
    },
-   "bytes": 153013
+   "bytes": 153010
   }
  },
  "3": {
