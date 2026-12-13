@@ -186,10 +186,12 @@ def make_figure(n):
     print(f"Extended Data Fig. {n}: drawing")
     source_data.reset()
     fig = build()
+    bbox = article_scale.to_article_scale(
+        fig, width_mm=WIDTH_MM, max_height_mm=MAX_HEIGHT_MM)
     report = article_scale.save_article_figure(
-        fig, FINAL / f"Extended_Data_Fig_{n}.pdf",
-        width_mm=WIDTH_MM, max_height_mm=MAX_HEIGHT_MM)
+        fig, FINAL / f"Extended_Data_Fig_{n}.pdf", bbox=bbox)
     report.update(pdf_checks(report["pdf"]))
+    report.update(text_layout_checks(fig, bbox))
     check(report)
     prefix = f"ED{n}"
     for name in SHEET_ORDER.get(n, []):       # otherwise: the order recorded
@@ -347,6 +349,58 @@ def make_table(n):
 
 # --- Checks --------------------------------------------------------------------------
 
+def text_layout_checks(fig, bbox):
+    """Text cut by the page edge, and pairs of text labels that overlap.
+
+    Works on bounding boxes, so labels set at an angle (the 45-degree date
+    labels) are left out of the overlap test, where a box says little.
+    """
+    from matplotlib.text import Text
+
+    fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()
+    to_inches = fig.dpi_scale_trans.inverted()
+    # Tick labels beyond the axis limits exist but are not drawn.
+    undrawn = set()
+    for ax in fig.axes:
+        for axis in (ax.xaxis, ax.yaxis):
+            lo, hi = sorted(axis.get_view_interval())
+            span = (hi - lo) * 1e-9
+            for which in ("major", "minor"):
+                ticks = (axis.get_major_ticks() if which == "major"
+                         else axis.get_minor_ticks())
+                for tick in ticks:
+                    if not lo - span <= tick.get_loc() <= hi + span:
+                        undrawn.update((id(tick.label1), id(tick.label2)))
+    boxes, seen = [], set()
+    for text in fig.findobj(Text):
+        if id(text) in seen:        # a legend can be reachable by two routes
+            continue
+        seen.add(id(text))
+        if not text.get_visible() or not text.get_text().strip() or id(text) in undrawn:
+            continue
+        ax = text.axes
+        if ax is not None and not ax.get_visible():
+            continue
+        extent = text.get_window_extent(renderer).transformed(to_inches)
+        if extent.width <= 0 or extent.height <= 0:
+            continue
+        boxes.append((text, extent))
+    tol = 0.2 / 72
+    clipped = [t.get_text() for t, e in boxes
+               if e.x0 < bbox.x0 - tol or e.x1 > bbox.x1 + tol
+               or e.y0 < bbox.y0 - tol or e.y1 > bbox.y1 + tol]
+    upright = [(t, e) for t, e in boxes if t.get_rotation() % 90 == 0]
+    shrink = 0.6 / 72       # boxes include side bearings; ignore hairline contact
+    overlaps = []
+    for i, (t1, e1) in enumerate(upright):
+        for t2, e2 in upright[i + 1:]:
+            if (min(e1.x1, e2.x1) - max(e1.x0, e2.x0) > shrink
+                    and min(e1.y1, e2.y1) - max(e1.y0, e2.y0) > shrink):
+                overlaps.append((t1.get_text(), t2.get_text()))
+    return {"text_cut_by_page_edge": clipped, "overlapping_text_pairs": overlaps}
+
+
 def check_fonts(report):
     """Every embedded font is a subset TrueType Arial; nothing is Type 3."""
     fonts = report.get("fonts")
@@ -368,6 +422,8 @@ def check(report):
     if "page_mm" in report:
         assert abs(report["page_mm"][0] - WIDTH_MM) < 0.1, report["page_mm"]
         assert report["page_mm"][1] <= MAX_HEIGHT_MM + 0.1, report["page_mm"]
+    assert not report.get("text_cut_by_page_edge"), report["text_cut_by_page_edge"]
+    assert not report.get("overlapping_text_pairs"), report["overlapping_text_pairs"]
     check_fonts(report)
 
 

@@ -78,6 +78,13 @@ FIGURES = {
 }
 
 
+# Figure 1: cartopy places the graticule labels when the file is written, and at
+# 300 dpi the latitude labels land a little left of where they were measured.
+# A wider margin (the content is drawn 180 mm less 2 x 4 pt wide; the page stays
+# 180 mm) keeps them clear of the page edge.
+CONVERT_KWARGS = {1: {"pad_pt": 4.0}}
+
+
 def pdf_checks(pdf_path):
     """Page size from pdfinfo and embedded fonts from pdffonts, when installed."""
     out = {}
@@ -133,7 +140,8 @@ def main(argv=None):
         print(f"Figure {n}: drawing")
         source_data.reset()
         fig = build()
-        report = article_scale.save_article_figure(fig, FINAL / f"Figure_{n}.pdf")
+        report = article_scale.save_article_figure(
+            fig, FINAL / f"Figure_{n}.pdf", **CONVERT_KWARGS.get(n, {}))
         report.update(pdf_checks(report["pdf"]))
         for key in ("pdf", "png"):
             report[key] = str(Path(report[key]).relative_to(REPO_ROOT))
@@ -170,7 +178,12 @@ def main(argv=None):
         if "source_data" in r:
             sd = r["source_data"]
             print(f"  {Path(sd['path']).name}: {sd['bytes'] / 1e6:.2f} MB; {sd['rows']}")
-    (FINAL / "report.json").write_text(json.dumps(reports, indent=1, default=str))
+    # Keep the entries of figures not rebuilt in this run.
+    report_path = FINAL / "report.json"
+    merged = json.loads(report_path.read_text()) if report_path.exists() else {}
+    merged.update({str(n): r for n, r in reports.items()})
+    report_path.write_text(json.dumps(
+        dict(sorted(merged.items())), indent=1, default=str))
     return 0
 
 

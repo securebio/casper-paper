@@ -3,14 +3,14 @@
   "pdf": "figures/final/Figure_1.pdf",
   "png": "figures/final/Figure_1.png",
   "width_mm": 180.0,
-  "height_mm": 86.95659226407642,
+  "height_mm": 87.81912526518259,
   "min_fontsize": 6.0,
   "n_text": 36,
   "below_minimum": [],
   "font": "Arial",
   "page_mm": [
    180.0,
-   86.96
+   87.82
   ],
   "fonts": "name                                 type              encoding         emb sub uni object ID\n------------------------------------ ----------------- ---------------- --- --- --- ---------\nFKJVOY+Arial-BoldMT                  CID TrueType      Identity-H       yes yes yes     15  0\nDHCPCE+ArialMT                       CID TrueType      Identity-H       yes yes yes     22  0\n",
   "source_data": {
@@ -22,7 +22,7 @@
    "rows": {
     "Fig1a": 27
    },
-   "bytes": 8145
+   "bytes": 8146
   }
  },
  "2": {

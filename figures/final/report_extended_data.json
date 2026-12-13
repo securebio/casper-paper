@@ -13,6 +13,8 @@
    213.71
   ],
   "fonts": "name                                 type              encoding         emb sub uni object ID\n------------------------------------ ----------------- ---------------- --- --- --- ---------\nGTGHCS+ArialMT                       CID TrueType      Identity-H       yes yes yes     15  0\n",
+  "text_cut_by_page_edge": [],
+  "overlapping_text_pairs": [],
   "source_data": {
    "path": "source_data/Source_Data_Extended_Data_Fig_1.xlsx",
    "sheets": [
@@ -39,6 +41,8 @@
    220.72
   ],
   "fonts": "name                                 type              encoding         emb sub uni object ID\n------------------------------------ ----------------- ---------------- --- --- --- ---------\nBHZFGL+ArialMT                       CID TrueType      Identity-H       yes yes yes     15  0\n",
+  "text_cut_by_page_edge": [],
+  "overlapping_text_pairs": [],
   "source_data": {
    "path": "source_data/Source_Data_Extended_Data_Fig_2.xlsx",
    "sheets": [
@@ -48,7 +52,7 @@
    "rows": {
     "ED2": 1206
    },
-   "bytes": 137889
+   "bytes": 137891
   }
  },
  "fig_3": {
@@ -65,6 +69,8 @@
    82.88
   ],
   "fonts": "name                                 type              encoding         emb sub uni object ID\n------------------------------------ ----------------- ---------------- --- --- --- ---------\nEHFJSH+Arial-BoldMT                  CID TrueType      Identity-H       yes yes yes     15  0\nBRCZRB+ArialMT                       CID TrueType      Identity-H       yes yes yes     22  0\n",
+  "text_cut_by_page_edge": [],
+  "overlapping_text_pairs": [],
   "source_data": {
    "path": "source_data/Source_Data_Extended_Data_Fig_3.xlsx",
    "sheets": [
@@ -91,6 +97,8 @@
    221.98
   ],
   "fonts": "name                                 type              encoding         emb sub uni object ID\n------------------------------------ ----------------- ---------------- --- --- --- ---------\nNYGZNL+ArialMT                       CID TrueType      Identity-H       yes yes yes     15  0\n",
+  "text_cut_by_page_edge": [],
+  "overlapping_text_pairs": [],
   "source_data": {
    "path": "source_data/Source_Data_Extended_Data_Fig_4.xlsx",
    "sheets": [
@@ -100,7 +108,7 @@
    "rows": {
     "ED4": 12060
    },
-   "bytes": 513303
+   "bytes": 513300
   }
  },
  "fig_5": {
@@ -117,6 +125,8 @@
    152.76
   ],
   "fonts": "name                                 type              encoding         emb sub uni object ID\n------------------------------------ ----------------- ---------------- --- --- --- ---------\nBLVJNJ+ArialMT                       CID TrueType      Identity-H       yes yes yes     15  0\n",
+  "text_cut_by_page_edge": [],
+  "overlapping_text_pairs": [],
   "source_data": {
    "path": "source_data/Source_Data_Extended_Data_Fig_5.xlsx",
    "sheets": [
@@ -132,7 +142,7 @@
     "ED5_row3_vs_clinical": 498,
     "ED5_spearman": 30
    },
-   "bytes": 84232
+   "bytes": 84235
   }
  },
  "fig_6": {
@@ -149,6 +159,8 @@
    139.18
   ],
   "fonts": "name                                 type              encoding         emb sub uni object ID\n------------------------------------ ----------------- ---------------- --- --- --- ---------\nGWLPNO+ArialMT                       CID TrueType      Identity-H       yes yes yes     95  0\n",
+  "text_cut_by_page_edge": [],
+  "overlapping_text_pairs": [],
   "source_data": {
    "path": "source_data/Source_Data_Extended_Data_Fig_6.xlsx",
    "sheets": [
@@ -158,7 +170,7 @@
    "rows": {
     "ED6": 23776
    },
-   "bytes": 858059
+   "bytes": 858060
   }
  },
  "fig_7": {
@@ -175,6 +187,8 @@
    213.09
   ],
   "fonts": "name                                 type              encoding         emb sub uni object ID\n------------------------------------ ----------------- ---------------- --- --- --- ---------\nFCOJJI+ArialMT                       CID TrueType      Identity-H       yes yes yes     15  0\n",
+  "text_cut_by_page_edge": [],
+  "overlapping_text_pairs": [],
   "source_data": {
    "path": "source_data/Source_Data_Extended_Data_Fig_7.xlsx",
    "sheets": [
@@ -203,6 +217,8 @@
    121.75
   ],
   "fonts": "name                                 type              encoding         emb sub uni object ID\n------------------------------------ ----------------- ---------------- --- --- --- ---------\nDHPEQX+Arial-BoldMT                  CID TrueType      Identity-H       yes yes yes     15  0\nGUNRQG+ArialMT                       CID TrueType      Identity-H       yes yes yes     22  0\n",
+  "text_cut_by_page_edge": [],
+  "overlapping_text_pairs": [],
   "source_data": {
    "path": "source_data/Source_Data_Extended_Data_Fig_8.xlsx",
    "sheets": [
