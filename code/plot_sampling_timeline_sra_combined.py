@@ -529,20 +529,23 @@ def plot_sampling_timeline_sra_combined(save_path=None):
     _plot_boxplot_panel(ax_boxplot_sb, sb_locations, sb_df, show_xlabel=True)
 
     # Sample count per box, in a column at the right of panel b. Both blocks
-    # share one x range, widened so the counts sit clear of the points.
+    # share one x range.
     _lo = min(ax_boxplot_mu.get_xlim()[0], ax_boxplot_sb.get_xlim()[0])
     _hi = max(ax_boxplot_mu.get_xlim()[1], ax_boxplot_sb.get_xlim()[1])
-    _hi = _lo + (_hi - _lo) * 1.13
-    _N_X = 0.96  # centre of the count column, in axes fraction
+    # The count column sits outside the axes: the panels are narrowed so the
+    # x axis and the shaded strip stop short of it.
+    _N_X = 1.075  # centre of the count column, in axes fraction
     for _ax, _locs, _df in ((ax_boxplot_mu, mu_locations, mu_df),
                             (ax_boxplot_sb, sb_locations, sb_df)):
         _ax.set_xlim(_lo, _hi)
+        _pos = _ax.get_position()
+        _ax.set_position([_pos.x0, _pos.y0, _pos.width * 0.88, _pos.height])
         for _idx, _site in enumerate(_locs):
             _n = int((_df['site_name'] == _site).sum())
             if _n:
                 _ax.text(_N_X, _idx, str(_n), transform=_ax.get_yaxis_transform(),
                          ha='center', va='center', fontsize=FONT_SIZE_LARGE,
-                         color='black', zorder=5)
+                         color='black', zorder=5, clip_on=False)
 
     # Add title boxes with gray backgrounds
     from matplotlib.patches import Rectangle
