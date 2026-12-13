@@ -241,6 +241,25 @@ def _build_site_info_dict(matches):
     return site_info_dict
 
 
+def keep_exact_ticks(ax):
+    """At journal size, keep only the y ticks the '%d' labels show exactly.
+
+    The scaled axes print each tick as a whole-number multiple of the power
+    of ten above the panel, so a tick at 2.5 would be labelled 2. Ticks at
+    whole multiples are kept and the others dropped.
+    """
+    if not is_article_mode():
+        return
+    from matplotlib.ticker import FixedLocator
+    ax.figure.canvas.draw()
+    scale = 10.0 ** getattr(ax.yaxis.get_major_formatter(), 'orderOfMagnitude', 0)
+    lo, hi = sorted(ax.get_ylim())
+    locs = [loc for loc in ax.yaxis.get_majorticklocs() if lo <= loc <= hi]
+    exact = [loc for loc in locs if abs(loc / scale - round(loc / scale)) < 1e-6]
+    if len(exact) >= 2:
+        ax.yaxis.set_major_locator(FixedLocator(exact))
+
+
 def plot_mgs_pcr_clinical_panel(
     mgs_data_dict,
     nwss_data_dict,
@@ -808,12 +827,14 @@ def plot_mgs_pcr_clinical_panel(
             ax1.yaxis.set_major_formatter(formatter1)
             ax1.yaxis.get_offset_text().set_fontsize(TICK_FONT)
             remove_duplicate_int_ticks(ax1, 'y')
+            keep_exact_ticks(ax1)
 
             ax2.yaxis.set_major_locator(MaxNLocator(nbins=3, prune='both'))
             formatter2 = CleanScalarFormatter(useMathText=False)
             ax2.yaxis.set_major_formatter(formatter2)
             ax2.yaxis.get_offset_text().set_fontsize(TICK_FONT)
             remove_duplicate_int_ticks(ax2, 'y')
+            keep_exact_ticks(ax2)
 
     # Plot clinical column
     if has_clinical:
@@ -1036,6 +1057,7 @@ def plot_mgs_pcr_clinical_panel(
             formatter1 = CleanScalarFormatter2(useMathText=False)
             ax1.yaxis.set_major_formatter(formatter1)
             ax1.yaxis.get_offset_text().set_fontsize(TICK_FONT)
+            keep_exact_ticks(ax1)
 
             def clinical_int_formatter(x, pos):
                 if x == 0:
