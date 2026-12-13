@@ -529,6 +529,11 @@ class _CleanScalarFormatter(ScalarFormatter):
         self.set_powerlimits((-2, 2))
 
     def _set_format(self):
+        if is_article_mode():
+            # '%d' truncates: a tick at 2.5 would be labelled 2. At journal
+            # size let the formatter keep the decimals a tick needs.
+            super()._set_format()
+            return
         self.format = '%d'
 
     def __call__(self, x, pos=None):
@@ -556,7 +561,10 @@ def _format_test_count(value, _pos=None):
 def _apply_axis_style(ax, is_right=False):
     ax.tick_params(axis='both', labelsize=TICK_FONT)
     ax.spines['top'].set_visible(False)
-    ax.yaxis.set_major_locator(MaxNLocator(nbins=3, prune='both'))
+    # Article mode: steps of 1 or 2 only, so every tick is a whole multiple of
+    # the axis multiplier and its label needs no decimals.
+    steps = {'steps': [1, 2, 10]} if is_article_mode() else {}
+    ax.yaxis.set_major_locator(MaxNLocator(nbins=3, prune='both', **steps))
     ax.yaxis.set_major_formatter(_CleanScalarFormatter(useMathText=False))
     ax.yaxis.get_offset_text().set_fontsize(TICK_FONT - 2)
     if not is_right:

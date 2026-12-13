@@ -178,6 +178,9 @@ FIGURES = {
 }
 
 
+SHEET_ORDER = {8: ["ED8a", "ED8b", "ED8c", "ED8ab_spearman"]}
+
+
 def make_figure(n):
     build, title = FIGURES[n]
     print(f"Extended Data Fig. {n}: drawing")
@@ -189,6 +192,9 @@ def make_figure(n):
     report.update(pdf_checks(report["pdf"]))
     check(report)
     prefix = f"ED{n}"
+    for name in SHEET_ORDER.get(n, []):       # otherwise: the order recorded
+        if name in source_data._SHEETS:
+            source_data._SHEETS.move_to_end(name)
     if source_data.sheets_for(prefix):
         report["source_data"] = source_data.write_workbook(
             n, SOURCE / f"Source_Data_Extended_Data_Fig_{n}.xlsx", title,
@@ -211,6 +217,7 @@ TABLE_FILES = {
 
 TABLE_FONT_PT = 7.0
 TABLE_ROW_PT = 11.0     # baseline to baseline
+TABLE_HEAD_LINE_PT = 9.0
 TABLE_PAD_PT = 4.0      # each side of a column
 TABLE_RULE_PT = 0.5
 
@@ -239,14 +246,27 @@ def make_table(n):
     def width_pt(text, prop):
         return TextPath((0, 0), text, prop=prop).get_extents().width if text else 0.0
 
-    col_w = [max([width_pt(header[j], bold)] + [width_pt(r[j], regular) for r in rows])
+    # A header that would widen its column breaks before its parenthesis, e.g.
+    # "SARS-CoV-2" over "(Total reads)". The words themselves are unchanged.
+    head_lines = []
+    for j, text in enumerate(header):
+        body = max(width_pt(r[j], regular) for r in rows)
+        if width_pt(text, bold) > body and " (" in text:
+            first, rest = text.split(" (", 1)
+            head_lines.append([first, "(" + rest])
+        else:
+            head_lines.append([text])
+    n_head = max(len(lines) for lines in head_lines)
+    col_w = [max([width_pt(line, bold) for line in head_lines[j]]
+                 + [width_pt(r[j], regular) for r in rows])
              + 2 * TABLE_PAD_PT for j in range(len(header))]
     total_w = sum(col_w)
     max_w = WIDTH_MM / 25.4 * 72
     if total_w > max_w:
         raise RuntimeError(f"Table {n} is {total_w / 72 * 25.4:.1f} mm wide at "
                            f"{TABLE_FONT_PT} pt; it does not fit {WIDTH_MM} mm")
-    total_h = (len(rows) + 1) * TABLE_ROW_PT + 2 * TABLE_RULE_PT + 3.0
+    head_h = n_head * TABLE_HEAD_LINE_PT + 4.0
+    total_h = head_h + len(rows) * TABLE_ROW_PT + 2 * TABLE_RULE_PT + 3.0
 
     fig = plt.figure(figsize=(total_w / 72, total_h / 72))
     ax = fig.add_axes([0, 0, 1, 1])
@@ -268,22 +288,28 @@ def make_table(n):
             ax.text((x_edges[j] + x_edges[j + 1]) / 2, y, text, fontproperties=prop,
                     ha="center", va="center", color="black")
 
-    y = top - 1.0 - TABLE_ROW_PT / 2
-    for j, text in enumerate(header):
-        put(j, y, text, bold)
-    rule_y = [top, top - 1.0 - TABLE_ROW_PT, TABLE_RULE_PT]
+    # Header lines sit on the bottom of the header band, so one-line headers
+    # align with the last line of two-line ones.
+    for j, lines in enumerate(head_lines):
+        for k, line in enumerate(reversed(lines)):
+            put(j, top - head_h + 2.0 + (k + 0.5) * TABLE_HEAD_LINE_PT, line, bold)
+    rule_y = [top, top - head_h, TABLE_RULE_PT]
+    y = top - head_h - 1.0 + TABLE_ROW_PT / 2
     for row in rows:
         y -= TABLE_ROW_PT
         for j, text in enumerate(row):
-            put(j, y - 1.0, text, regular)
+            put(j, y, text, regular)
     for ry in rule_y:
         ax.plot([0, total_w], [ry, ry], color="black", linewidth=TABLE_RULE_PT,
                 solid_capstyle="butt", clip_on=False)
 
     pdf_path = FINAL / f"Extended_Data_Table_{n}.pdf"
     min_size, small, n_text = article_scale.text_report(fig)
-    fig.savefig(pdf_path)
-    fig.savefig(pdf_path.with_suffix(".png"), dpi=300)
+    # The page is the canvas itself: no tight-bbox padding from the house style.
+    from matplotlib.transforms import Bbox
+    page = Bbox.from_bounds(0, 0, total_w / 72, total_h / 72)
+    fig.savefig(pdf_path, bbox_inches=page, pad_inches=0)
+    fig.savefig(pdf_path.with_suffix(".png"), dpi=300, bbox_inches=page, pad_inches=0)
     plt.close(fig)
 
     report = {
@@ -297,10 +323,25 @@ def make_table(n):
     assert not small, small
     assert report["width_mm"] <= WIDTH_MM + 0.05, report["width_mm"]
     assert report["height_mm"] <= MAX_HEIGHT_MM, report["height_mm"]
+    if "page_mm" in report:
+        assert abs(report["page_mm"][0] - report["width_mm"]) < 0.1, report["page_mm"]
     check_fonts(report)
     # Every header and cell string is in the PDF, in order, unchanged.
-    assert n_text == (len(rows) + 1) * len(header) - sum(
-        1 for r in [header] + rows for c in r if not c.strip()), n_text
+    # The words in the PDF are exactly the words in the TSV (pdftotext, if installed).
+    try:
+        import subprocess
+        from collections import Counter
+        words = subprocess.run(["pdftotext", "-layout", str(pdf_path), "-"],
+                               capture_output=True, text=True).stdout.split()
+        wanted = " ".join(header + [c for r in rows for c in r]).split()
+        assert Counter(words) == Counter(wanted), (
+            Counter(words) - Counter(wanted), Counter(wanted) - Counter(words))
+        report["text_matches_tsv"] = True
+    except FileNotFoundError:
+        report["text_matches_tsv"] = "pdftotext not installed"
+    expected = sum(len(lines) for lines in head_lines) + sum(
+        1 for r in rows for c in r if c.strip())
+    assert n_text == expected, (n_text, expected)
     return report
 
 
