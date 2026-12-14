@@ -88,7 +88,7 @@ def _plot_rrna_lines_on_axis(ax, locations, df, highlight_sites=None, block=None
         if site_name not in highlight_sites:
             loc_data = df[df['site_name'] == site_name].sort_values('date').reset_index(drop=True)
             if len(loc_data) >= 2:
-                smoothed = calculate_mmwr_smoothed_trend(loc_data, 'date', 'rrna_fraction')
+                smoothed = calculate_mmwr_smoothed_trend(loc_data, 'date', 'rrna_fraction', kernel=MGS_KERNEL)
                 if not smoothed.empty:
                     ax.plot(smoothed['date'], smoothed['smoothed_values'],
                            color='#CCCCCC', linewidth=LINE_WIDTH,
@@ -108,7 +108,7 @@ def _plot_rrna_lines_on_axis(ax, locations, df, highlight_sites=None, block=None
                 _record_line_panel(block, 'rRNA fraction', site_name, 'highlighted',
                                    'sample', loc_data['date'], loc_data['rrna_fraction'])
                 if len(loc_data) >= 2:
-                    smoothed = calculate_mmwr_smoothed_trend(loc_data, 'date', 'rrna_fraction')
+                    smoothed = calculate_mmwr_smoothed_trend(loc_data, 'date', 'rrna_fraction', kernel=MGS_KERNEL)
                     if not smoothed.empty:
                         ax.plot(smoothed['date'], smoothed['smoothed_values'],
                                color=color, linewidth=LINE_WIDTH * 1.5,
@@ -131,7 +131,7 @@ def _plot_tobamovirus_lines_on_axis(ax, locations, df, highlight_sites=None, blo
         if site_name not in highlight_sites:
             loc_data = df[df['site_name'] == site_name].sort_values('date').reset_index(drop=True)
             if len(loc_data) >= 2:
-                smoothed = calculate_mmwr_smoothed_trend(loc_data, 'date', 'tobamovirus_fraction')
+                smoothed = calculate_mmwr_smoothed_trend(loc_data, 'date', 'tobamovirus_fraction', kernel=MGS_KERNEL)
                 if not smoothed.empty:
                     ax.plot(smoothed['date'], smoothed['smoothed_values'],
                            color='#CCCCCC', linewidth=LINE_WIDTH,
@@ -151,7 +151,7 @@ def _plot_tobamovirus_lines_on_axis(ax, locations, df, highlight_sites=None, blo
                 _record_line_panel(block, 'tobamovirus fraction', site_name, 'highlighted',
                                    'sample', loc_data['date'], loc_data['tobamovirus_fraction'])
                 if len(loc_data) >= 2:
-                    smoothed = calculate_mmwr_smoothed_trend(loc_data, 'date', 'tobamovirus_fraction')
+                    smoothed = calculate_mmwr_smoothed_trend(loc_data, 'date', 'tobamovirus_fraction', kernel=MGS_KERNEL)
                     if not smoothed.empty:
                         ax.plot(smoothed['date'], smoothed['smoothed_values'],
                                color=color, linewidth=LINE_WIDTH * 1.5,

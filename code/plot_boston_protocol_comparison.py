@@ -27,6 +27,7 @@ from plot_config import (
 )
 from smoothing import (
     MIN_OVERLAP_WEEKS,
+    MGS_KERNEL,
     SOURCE_KERNELS,
     calculate_mmwr_smoothed_trend,
     spearman_on_smoothed,
@@ -197,9 +198,9 @@ def prepare_site_series(mgs_data_dict, nwss_data_dict, clinical_data,
                 samples = _lab_samples(mgs_data, site, lab, taxids)
                 if samples.empty:
                     continue
-                smoothed = calculate_mmwr_smoothed_trend(samples, 'date', mgs_col)
+                smoothed = calculate_mmwr_smoothed_trend(samples, 'date', mgs_col, kernel=MGS_KERNEL)
                 raw = calculate_mmwr_smoothed_trend(samples, 'date',
-                                                    RAW_ABUNDANCE_COL)
+                                                    RAW_ABUNDANCE_COL, kernel=MGS_KERNEL)
                 labs[lab] = {
                     'samples': samples,
                     'smoothed': smoothed if not smoothed.empty else None,

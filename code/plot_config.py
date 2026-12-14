@@ -17,6 +17,7 @@ import pandas as pd
 
 from smoothing import (  # noqa: F401
     MIN_NONZERO_WEEKS,
+    MGS_KERNEL,
     MIN_OVERLAP_WEEKS,
     SOURCE_KERNELS,
     calculate_mmwr_smoothed_trend,

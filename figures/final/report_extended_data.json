@@ -52,7 +52,7 @@
    "rows": {
     "ED2": 1206
    },
-   "bytes": 137891
+   "bytes": 137889
   }
  },
  "fig_3": {
@@ -142,7 +142,7 @@
     "ED5_row3_vs_clinical": 498,
     "ED5_spearman": 30
    },
-   "bytes": 84235
+   "bytes": 84208
   }
  },
  "fig_6": {
@@ -170,7 +170,7 @@
    "rows": {
     "ED6": 23776
    },
-   "bytes": 858060
+   "bytes": 766896
   }
  },
  "fig_7": {
@@ -200,7 +200,7 @@
     "ED7": 4161,
     "ED7_spearman": 42
    },
-   "bytes": 251352
+   "bytes": 251319
   }
  },
  "fig_8": {
@@ -234,7 +234,7 @@
     "ED8c": 294,
     "ED8ab_spearman": 12
    },
-   "bytes": 55080
+   "bytes": 55075
   }
  },
  "table_1": {

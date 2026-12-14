@@ -206,7 +206,7 @@ def plot_pathogen_panel_on_axis(ax, mj_data, taxid, label, locations, highlight_
     # Plot gray lines first (background)
     for site_name, loc_data in gray_items:
         if len(loc_data) >= 2:
-            smoothed_df = calculate_mmwr_smoothed_trend(loc_data, 'date', 'plot_value')
+            smoothed_df = calculate_mmwr_smoothed_trend(loc_data, 'date', 'plot_value', kernel=MGS_KERNEL)
             if not smoothed_df.empty:
                 _record(site_name, loc_data, 'grey (other sites)', 'smoothed trend',
                         smoothed_df['date'], smoothed_df['smoothed_values'])
@@ -225,7 +225,7 @@ def plot_pathogen_panel_on_axis(ax, mj_data, taxid, label, locations, highlight_
                 loc_data['date'], loc_data['plot_value'])
 
         if len(loc_data) >= 2:
-            smoothed_df = calculate_mmwr_smoothed_trend(loc_data, 'date', 'plot_value')
+            smoothed_df = calculate_mmwr_smoothed_trend(loc_data, 'date', 'plot_value', kernel=MGS_KERNEL)
             if not smoothed_df.empty:
                 _record(site_name, loc_data, 'highlighted', 'smoothed trend',
                         smoothed_df['date'], smoothed_df['smoothed_values'])
@@ -721,7 +721,7 @@ def plot_vv_pathogen_combined(save_path=None, log_scale=False,
                             if is_highlighted:
                                 y_values_for_ylim.extend(lab_data['ra_clade_tobamovirus_norm'].tolist())
                             elif len(lab_data) >= 2:
-                                smoothed_df = calculate_mmwr_smoothed_trend(lab_data, 'date', 'ra_clade_tobamovirus_norm')
+                                smoothed_df = calculate_mmwr_smoothed_trend(lab_data, 'date', 'ra_clade_tobamovirus_norm', kernel=MGS_KERNEL)
                                 if not smoothed_df.empty:
                                     y_values_for_ylim.extend(smoothed_df['smoothed_values'].tolist())
                     else:
@@ -731,7 +731,7 @@ def plot_vv_pathogen_combined(save_path=None, log_scale=False,
                         if site_name in highlight_sites:
                             y_values_for_ylim.extend(loc_data['ra_clade_tobamovirus_norm'].tolist())
                         elif len(loc_data) >= 2:
-                            smoothed_df = calculate_mmwr_smoothed_trend(loc_data, 'date', 'ra_clade_tobamovirus_norm')
+                            smoothed_df = calculate_mmwr_smoothed_trend(loc_data, 'date', 'ra_clade_tobamovirus_norm', kernel=MGS_KERNEL)
                             if not smoothed_df.empty:
                                 y_values_for_ylim.extend(smoothed_df['smoothed_values'].tolist())
                 if y_values_for_ylim:
@@ -774,7 +774,7 @@ def plot_vv_pathogen_combined(save_path=None, log_scale=False,
                 if len(loc_data) == 0 or loc_data['plot_value'].isna().all():
                     continue
                 if len(loc_data) >= 2:
-                    smoothed_df = calculate_mmwr_smoothed_trend(loc_data, 'date', 'plot_value')
+                    smoothed_df = calculate_mmwr_smoothed_trend(loc_data, 'date', 'plot_value', kernel=MGS_KERNEL)
                     if not smoothed_df.empty:
                         peak = smoothed_df['smoothed_values'].max()
                         if peak > highlight_smoothed_max:

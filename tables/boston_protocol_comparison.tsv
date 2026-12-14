@@ -1,6 +1,6 @@
 Comparison	N	South: SARS-CoV-2	South: Influenza A	South: RSV	North: SARS-CoV-2	North: Influenza A	North: RSV
 Between protocols							
-Correlation (total read relative abundance)	44	0.29 (0.055)	0.31 (0.040)	-0.00 (0.997)	-0.21 (0.176)	0.62 (5.9e-06)	0.78 (5.8e-10)
+Correlation (total read relative abundance)	44	0.29 (0.055)	0.31 (0.041)	-0.00 (0.997)	-0.21 (0.176)	0.62 (5.9e-06)	0.78 (5.9e-10)
 Correlation (tobamovirus normalized)	44	0.56 (8.2e-05)	0.53 (2.5e-04)	0.22 (0.143)	0.82 (8.0e-12)	0.70 (9.3e-08)	0.80 (6.1e-11)
 Median MU/SB ratio (total read relative abundance)	–	3.0 (n = 37)	0.7 (n = 8)	36.6 (n = 1)	7.5 (n = 37)	5.3 (n = 12)	0.7 (n = 9)
 Median MU/SB ratio (tobamovirus normalized)	–	4.8 (n = 37)	9.6 (n = 8)	87.2 (n = 1)	3.6 (n = 37)	6.3 (n = 12)	5.2 (n = 9)

@@ -269,7 +269,7 @@ def plot_mgs_row(
 
                     # Smooth on full data to avoid edge effects
                     mgs_smoothed = calculate_mmwr_smoothed_trend(
-                        site_mgs, 'date', 'ra_clade_tobamovirus_norm'
+                        site_mgs, 'date', 'ra_clade_tobamovirus_norm', kernel=MGS_KERNEL
                     )
 
                     color = get_location_color(site_name)

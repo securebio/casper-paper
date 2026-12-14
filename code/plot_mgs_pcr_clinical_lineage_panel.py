@@ -516,7 +516,7 @@ def plot_mgs_pcr_clinical_panel(
                     if not site_mgs.empty:
                         site_mgs = site_mgs.sort_values('date')
                         # Smooth on full data to avoid edge effects
-                        mgs_smoothed = calculate_mmwr_smoothed_trend(site_mgs, 'date', mgs_col)
+                        mgs_smoothed = calculate_mmwr_smoothed_trend(site_mgs, 'date', mgs_col, kernel=MGS_KERNEL)
                         if not mgs_smoothed.empty:
                             smoothed_dates = pd.to_datetime(mgs_smoothed['date'])
                             display_min = pd.Timestamp(date_min)
@@ -606,7 +606,7 @@ def plot_mgs_pcr_clinical_panel(
                         color = get_location_color(plot_site)
 
                         # Smooth on full data to avoid edge effects
-                        site_mgs_smoothed = calculate_mmwr_smoothed_trend(site_mgs, 'date', mgs_col)
+                        site_mgs_smoothed = calculate_mmwr_smoothed_trend(site_mgs, 'date', mgs_col, kernel=MGS_KERNEL)
 
                         if not site_mgs_smoothed.empty:
                             # For display: clip to date range and skip first sample dates
@@ -893,7 +893,7 @@ def plot_mgs_pcr_clinical_panel(
                         color = get_location_color(site_name)
 
                         # Smooth on full data to avoid edge effects
-                        mgs_smoothed = calculate_mmwr_smoothed_trend(site_mgs, 'date', mgs_col)
+                        mgs_smoothed = calculate_mmwr_smoothed_trend(site_mgs, 'date', mgs_col, kernel=MGS_KERNEL)
 
                         if not mgs_smoothed.empty:
                             # For display: clip to date range, skip first sample, clip to clinical range
@@ -1360,7 +1360,7 @@ def generate_clinical_correlation_table(
             # No first-sample skip for correlations — use all data
 
             # Apply MMWR smoothing to MGS data
-            mgs_smoothed = calculate_mmwr_smoothed_trend(site_mgs, 'date', mgs_col)
+            mgs_smoothed = calculate_mmwr_smoothed_trend(site_mgs, 'date', mgs_col, kernel=MGS_KERNEL)
             if mgs_smoothed.empty:
                 continue
 

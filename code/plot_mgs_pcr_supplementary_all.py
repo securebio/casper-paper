@@ -408,7 +408,7 @@ def generate_correlation_table(
                     continue
 
                 # Apply MMWR smoothing to MGS
-                mgs_smoothed = calculate_mmwr_smoothed_trend(site_mgs, 'date', mgs_col)
+                mgs_smoothed = calculate_mmwr_smoothed_trend(site_mgs, 'date', mgs_col, kernel=MGS_KERNEL)
 
                 if mgs_smoothed.empty:
                     continue
@@ -954,7 +954,7 @@ def plot_mgs_pcr_supplementary_all(
                         mgs_start_date_yaxis = site_mgs_filt['date'].min()
                     # Smooth on full data to avoid edge effects
                     mgs_smoothed = calculate_mmwr_smoothed_trend(
-                        site_mgs, 'date', mgs_col
+                        site_mgs, 'date', mgs_col, kernel=MGS_KERNEL
                     )
                     if not mgs_smoothed.empty:
                         smoothed_dates = pd.to_datetime(mgs_smoothed['date'])
@@ -1135,7 +1135,7 @@ def plot_mgs_pcr_supplementary_all(
 
                     # Smooth full data to avoid edge effects from 5-week moving average
                     mgs_smoothed = calculate_mmwr_smoothed_trend(
-                        site_mgs, 'date', mgs_col
+                        site_mgs, 'date', mgs_col, kernel=MGS_KERNEL
                     )
 
                     if not mgs_smoothed.empty:

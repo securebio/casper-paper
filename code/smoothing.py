@@ -19,13 +19,16 @@ MIN_OVERLAP_WEEKS = 10
 # Minimum non-zero weeks required on each side of a paired comparison.
 MIN_NONZERO_WEEKS = 2
 
-# Source -> smoothing kernel. Count-like clinical series use an arithmetic
-# mean; relative abundance and PCR concentration use a log1p-shifted mean.
+# Source -> smoothing kernel. Clinical series and WW-MGS relative abundance
+# use an arithmetic mean; PCR concentration uses a log1p-shifted geometric
+# mean. The kernel= defaults below remain the PCR kernel, so every WW-MGS
+# call site passes MGS_KERNEL explicitly.
 SOURCE_KERNELS = {
     "pcr": "log1p",
-    "mgs": "log1p",
+    "mgs": "arithmetic",
     "clinical": "arithmetic",
 }
+MGS_KERNEL = SOURCE_KERNELS["mgs"]
 
 
 # =============================================================================
@@ -53,10 +56,10 @@ def calculate_mmwr_smoothed_trend(df, date_col, value_col, smooth_window=5,
     kernel : {"log1p", "arithmetic"}, default "log1p"
         Aggregation operator used for both within-week and multi-week
         averaging. ``"log1p"`` uses ``expm1(mean(log1p(x)))``, a
-        log1p-shifted mean appropriate for relative-abundance and
-        concentration data with multiplicative noise. ``"arithmetic"``
-        uses a plain ``mean(x)`` and is appropriate for clinical count
-        and rate data.
+        log1p-shifted geometric mean used for PCR concentrations, which
+        have multiplicative noise. ``"arithmetic"`` uses a plain
+        ``mean(x)`` and is used for WW-MGS relative abundance and for
+        clinical count and rate data.
 
     Returns
     -------

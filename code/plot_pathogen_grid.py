@@ -100,7 +100,7 @@ def highlighted_smoothed_peak(row_data, locations, highlight_sites, value_col):
         if len(site_data) < 2:
             continue
         smoothed = calculate_mmwr_smoothed_trend(
-            site_data.sort_values('date'), 'date', value_col)
+            site_data.sort_values('date'), 'date', value_col, kernel=MGS_KERNEL)
         if not smoothed.empty:
             peak = max(peak, smoothed['smoothed_values'].max())
 
@@ -153,7 +153,7 @@ def row_top_from_data_max(row_data, locations, highlight_sites, value_col,
                 y_values.extend(data[value_col].tolist())
             elif len(data) >= 2:
                 smoothed = calculate_mmwr_smoothed_trend(
-                    data.sort_values('date'), 'date', value_col)
+                    data.sort_values('date'), 'date', value_col, kernel=MGS_KERNEL)
                 if not smoothed.empty:
                     y_values.extend(smoothed['smoothed_values'].tolist())
 
