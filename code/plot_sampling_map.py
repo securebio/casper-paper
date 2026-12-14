@@ -171,7 +171,7 @@ def add_cluster_offsets(coords_df, radius=CLUSTER_RADIUS):
     return df
 
 
-def plot_us_sampling_map(coords_df, save_path=None, graticule=None):
+def plot_us_sampling_map(coords_df, save_path=None, graticule=None, compact=False):
     """
     Plot US map with sampling sites using cartopy.
 
@@ -189,6 +189,12 @@ def plot_us_sampling_map(coords_df, save_path=None, graticule=None):
         graticule: Draw labelled latitude/longitude lines. Defaults to on for
             the journal-size figure (plot_config.is_article_mode()) and off
             otherwise, which leaves figures/sampling_map.png as it was.
+
+        compact: Layout for the assembled Figure 1, where the map shares the
+            page width with the workflow schematic: both keys sit inside the
+            map frame (lower left and lower right), and the map extends a
+            little further west so the latitude labels clear the California
+            site labels.
 
     Returns:
         fig, ax_main: Matplotlib figure and map axes
@@ -224,6 +230,28 @@ def plot_us_sampling_map(coords_df, save_path=None, graticule=None):
         'Miami, FL': ('right', 'center'),
     }
 
+    # Site labels and keys: one step smaller where the map is narrower.
+    key_size = FONT_SIZE_BASE if compact else FONT_SIZE_LARGE
+
+    # The compact layout draws labels larger relative to the map, so each
+    # label is anchored by an edge beside its marker and cannot grow into a
+    # neighbour: (lat_offset, lon_offset, ha, va).
+    COMPACT_LABELS = {
+        'Palo Alto, CA': (-0.9, 1.2, 'left', 'center'),
+        'Ontario, CA': (0.6, -1.3, 'right', 'center'),
+        'Riverside, CA': (-1.1, -1.3, 'right', 'center'),
+        'Southern California, CA': (-1.0, 0.6, 'left', 'top'),
+        'Central Oklahoma, OK': (-1.3, 5.2, 'center', 'top'),
+        'Kansas City, MO': (-0.5, -1.2, 'right', 'center'),
+        'Milan, MO': (0.0, -1.2, 'right', 'center'),
+        'Ottumwa, IA': (0.8, -2.6, 'center', 'bottom'),
+        'Columbia, MO': (0.0, 1.2, 'left', 'center'),
+        'Monett, MO': (0.0, 1.2, 'left', 'center'),
+        'Chicago, IL': (0.0, 1.6, 'left', 'center'),
+        'New York, NY': (-1.3, 1.0, 'center', 'top'),
+        'Miami, FL': (0.0, -1.6, 'right', 'center'),
+    }
+
     df = coords_df.copy()
 
     # Every site is drawn. Sites sharing a city centroid are spread into a
@@ -233,7 +261,7 @@ def plot_us_sampling_map(coords_df, save_path=None, graticule=None):
     df_conus = add_cluster_offsets(df)
 
     # Create figure
-    fig = plt.figure(figsize=(17.5, 7))
+    fig = plt.figure(figsize=(12.6, 8.2) if compact else (17.5, 7))
 
     # Use Albers Equal Area projection for US
     projection = ccrs.AlbersEqualArea(central_longitude=-96, central_latitude=37.5,
@@ -241,7 +269,8 @@ def plot_us_sampling_map(coords_df, save_path=None, graticule=None):
     ax_main = plt.axes(projection=projection)
 
     # Set extent for continental US
-    ax_main.set_extent([-125, -66, 24, 50], crs=ccrs.PlateCarree())
+    ax_main.set_extent([-129.5 if compact else -125, -66, 21.5 if compact else 24, 50],
+                       crs=ccrs.PlateCarree())
 
     # Add minimalist map features - US only
     import cartopy.io.shapereader as shpreader
@@ -349,9 +378,11 @@ def plot_us_sampling_map(coords_df, save_path=None, graticule=None):
             lat_offset, lon_offset = LABEL_OFFSETS.get(label, (0.8, 0.0))
 
             ha, va = LABEL_ALIGNMENTS.get(label, ('center', 'bottom'))
+            if compact and label in COMPACT_LABELS:
+                lat_offset, lon_offset, ha, va = COMPACT_LABELS[label]
 
             ax_main.text(mean_lon + lon_offset, mean_lat + lat_offset, label,
-                        fontsize=FONT_SIZE_LARGE,
+                        fontsize=key_size,
                         ha=ha, va=va, zorder=4,
                         bbox=dict(boxstyle='round,pad=0.3', facecolor='white',
                                  alpha=0.7, edgecolor='none'),
@@ -384,7 +415,7 @@ def plot_us_sampling_map(coords_df, save_path=None, graticule=None):
          _swatch('o', LAB_COLORS['SB'], 'Both', fillstyle='right')),
     ]
 
-    common = dict(frameon=False, fontsize=FONT_SIZE_LARGE, labelspacing=0.7,
+    common = dict(frameon=False, fontsize=key_size, labelspacing=0.7,
                   handletextpad=0.1, borderpad=0.0)
     # The journal wants one sans-serif face with live text, so the final
     # figure uses the figure font for the keys instead of Avenir.
@@ -392,23 +423,30 @@ def plot_us_sampling_map(coords_df, save_path=None, graticule=None):
     title_family = (plt.rcParams['font.sans-serif'] if is_article_mode()
                     else LEGEND_TITLE_FONT_FAMILY)
     title_font = FontProperties(family=title_family, weight='bold',
-                                size=FONT_SIZE_LARGE)
+                                size=key_size)
 
     # Both keys stack just outside the right edge of the map, processing
     # partner above location type. The axes is shrunk to leave room: legends
     # carry clip_on=True, so anything overflowing the canvas is cut even by
     # bbox_inches='tight'. clip_on is cleared below as a second guard.
-    ax_main.set_position([0.0, 0.0, 0.74, 1.0])
+    if compact:
+        ax_main.set_position([0.0, 0.0, 1.0, 1.0])
+        lab_anchor, shape_anchor, key_loc = (0.035, 0.0), (1.0, 0.0), 'lower left'
+        shape_loc = 'lower right'
+    else:
+        ax_main.set_position([0.0, 0.0, 0.74, 1.0])
+        lab_anchor, shape_anchor, key_loc = (0.90, 1.0), (0.90, 0.62), 'upper left'
+        shape_loc = key_loc
     lab_legend = ax_main.legend(
         handles=lab_handles, labels=['University of Missouri', 'SecureBio', 'Both'],
         title='Sample processing partner',
-        loc='upper left', bbox_to_anchor=(0.90, 1.0),
+        loc=key_loc, bbox_to_anchor=lab_anchor,
         handler_map={tuple: HandlerTuple(ndivide=1, pad=0)},
         title_fontproperties=title_font, **common)
     ax_main.add_artist(lab_legend)
 
     shape_legend = ax_main.legend(handles=shape_handles, title='Location type',
-                                  loc='upper left', bbox_to_anchor=(0.90, 0.62),
+                                  loc=shape_loc, bbox_to_anchor=shape_anchor,
                                   title_fontproperties=title_font, **common)
 
     for legend in (lab_legend, shape_legend):

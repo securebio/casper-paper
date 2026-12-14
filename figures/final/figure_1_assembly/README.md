@@ -1,14 +1,13 @@
 # Figure 1 assembly
 
-`Figure_1.pdf` combines two panels:
+`figures/final/Figure_1.pdf` is built by `code/assemble_figure_1.py`:
 
-- `panel_a.pdf`: the sampling map written by `code/make_final_figures.py 1`.
-- `overview.pdf`: the workflow schematic, converted from the Google Slides SVG
-  export. The two workflow tiles are clipped from it for panel b.
+- **a** `panel_a.pdf`: the sampling map from `code/plot_sampling_map.py` in its
+  compact layout (108 mm wide, both keys inside the map frame).
+- **b** `overview.pdf`: the workflow schematic exported from Google Slides as
+  SVG and converted to a vector PDF. The script clips the "Sample processing &
+  sequencing" container and places it at 70 mm width, where its smallest text
+  is about 5 pt. Icons are from BioRender (https://BioRender.com/2dr2wd6).
 
-Rebuild: run `python code/make_final_figures.py 1`, copy the resulting
-`figures/final/Figure_1.pdf` here as `panel_a.pdf`, run `pdflatex Figure_1.tex`
-in this folder, and copy the output back to `figures/final/Figure_1.pdf`.
-Running `make_final_figures.py 1` alone overwrites `Figure_1.pdf` with panel a only.
-
-Panel b credit: Created in BioRender. Justen, L. (2026) https://BioRender.com/2dr2wd6
+Run `.venv/bin/python code/assemble_figure_1.py` (needs `pdflatex` and
+`pdftocairo`). The page is 180 mm wide. `Figure_1.tex` is written by the script.

@@ -1,19 +1,13 @@
 \documentclass{article}
-\usepackage[paperwidth=180mm,paperheight=131.9mm,margin=0mm]{geometry}
+\usepackage[paperwidth=180.0mm,paperheight=85.24mm,margin=0mm]{geometry}
 \usepackage{graphicx,tikz}
 \pagestyle{empty}\setlength{\parindent}{0pt}
-\newcommand{\tile}[3]{% x(mm), lly, ury
-  \begin{scope}
-    \clip[rounded corners=3mm] (#1mm,1mm) rectangle ++(76.88mm,36.08mm);
-    \node[anchor=south west,inner sep=0pt] at (#1mm,1mm)
-      {\includegraphics[viewport=2262 #2 3370 #3,clip,width=76.88mm]{overview.pdf}};
-  \end{scope}}
 \begin{document}%
 \begin{tikzpicture}[x=1mm,y=1mm]
-\useasboundingbox (0,0) rectangle (180,131.9);
-\node[anchor=south west,inner sep=0pt] at (0,44.08) {\includegraphics[width=180mm]{panel_a.pdf}};
-\node[anchor=south west,inner sep=0pt] at (6.815,37.4) {\includegraphics{label_b.pdf}};
-\tile{10.62}{1412}{1932}
-\tile{92.50}{884}{1404}
+\useasboundingbox (0,0) rectangle (180.0,85.24);
+\node[anchor=north west,inner sep=0pt] at (0,85.24) {\includegraphics[width=108.0mm]{panel_a.pdf}};
+\node[anchor=north west,inner sep=0pt] at (110.0,85.24) {\includegraphics{label_b.pdf}};
+\node[anchor=north west,inner sep=0pt] at (110.0,81.24)
+  {\includegraphics[viewport=2236 823 3394 2167,clip,width=70.0mm]{overview.pdf}};
 \end{tikzpicture}%
 \end{document}
