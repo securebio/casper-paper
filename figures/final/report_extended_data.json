@@ -200,7 +200,7 @@
     "ED7": 4161,
     "ED7_spearman": 42
    },
-   "bytes": 251342
+   "bytes": 251352
   }
  },
  "fig_8": {
@@ -263,7 +263,7 @@
    177.84,
    63.5
   ],
-  "fonts": "name                                 type              encoding         emb sub uni object ID\n------------------------------------ ----------------- ---------------- --- --- --- ---------\nBZMHAX+Arial-BoldMT                  CID TrueType      Identity-H       yes yes yes     15  0\nGMXNXP+ArialMT                       CID TrueType      Identity-H       yes yes yes     22  0\n",
+  "fonts": "name                                 type              encoding         emb sub uni object ID\n------------------------------------ ----------------- ---------------- --- --- --- ---------\nBZMHAX+Arial-BoldMT                  CID TrueType      Identity-H       yes yes yes     15  0\nFIMEHY+ArialMT                       CID TrueType      Identity-H       yes yes yes     22  0\n",
   "text_matches_tsv": true
  },
  "table_2": {

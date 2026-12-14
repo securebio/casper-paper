@@ -479,7 +479,7 @@ def generate_correlation_table(
         r = row['r_value']
         p = row['p_value']
         if np.isnan(r) or np.isnan(p):
-            return 'nan'
+            return '–'  # undefined: one of the two series is constant
         r_str = f"{r:.2f}"
         if p >= 0.001:
             p_str = f"{p:.3f}"
@@ -1247,8 +1247,8 @@ def plot_mgs_pcr_supplementary_all(
                                             '(R, with *** for P < 0.001, ** P < 0.01, '
                                             '* P < 0.05), computed between the two smoothed '
                                             'weekly series over all overlapping MMWR weeks. '
-                                            'R is undefined (nan) where the sequencing '
-                                            'series is constant.'))
+                                            'R is undefined (blank) where either '
+                                            'series is constant over the overlapping weeks.'))
                                     all_correlations.append({
                                         'pathogen': pathogen_label,
                                         'site_name': site_name,

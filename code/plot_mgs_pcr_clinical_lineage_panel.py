@@ -97,7 +97,7 @@ def format_r_with_stars(r, p):
         Formatted string like "R = 0.85***" for p < 0.001
     """
     if np.isnan(r) or np.isnan(p):
-        return 'R = nan'
+        return 'R undefined'
 
     r_str = f'R = {r:.2f}'
     if p < 0.001:
