@@ -29,7 +29,8 @@ GAP_MM = 2.0
 # The schematic's rounded container on the 3750 x 2250 pt overview page
 # (left, bottom, right, top; PDF points, origin bottom-left).
 BOX = (2236, 823, 3394, 2167)
-LABEL_MM = 4.0          # room above the schematic for the panel letter
+LABEL_MM = 4.4          # room above the schematic for the panel letter
+PANEL_LETTER_PT = 9.0   # a and b; the composed panels are large, so one point above the 8 pt default
 
 TEX = r"""\documentclass{article}
 \usepackage[paperwidth=%(page)smm,paperheight=%(height)smm,margin=0mm]{geometry}
@@ -39,7 +40,7 @@ TEX = r"""\documentclass{article}
 \begin{tikzpicture}[x=1mm,y=1mm]
 \useasboundingbox (0,0) rectangle (%(page)s,%(height)s);
 \node[anchor=north west,inner sep=0pt] at (0,%(height)s) {\includegraphics[width=%(map)smm]{panel_a.pdf}};
-\node[anchor=north west,inner sep=0pt] at (%(bx)s,%(height)s) {\includegraphics{label_b.pdf}};
+\node[anchor=north west,inner sep=0pt,yshift=1.23mm] at (%(bx)s,%(height)s) {\includegraphics{label_b.pdf}};  %% shares a baseline with the map's a
 \node[anchor=north west,inner sep=0pt] at (%(bx)s,%(btop)s)
   {\includegraphics[viewport=%(vp)s,clip,width=%(bw)smm]{overview.pdf}};
 \end{tikzpicture}%%
@@ -52,6 +53,7 @@ def main():
         add_cluster_offsets, load_site_coordinates, plot_us_sampling_map,
     )
     article_scale.set_figure_mode("article")
+    article_scale.ARTICLE_FONT_PANEL = PANEL_LETTER_PT
     fig, _ = plot_us_sampling_map(add_cluster_offsets(load_site_coordinates()), compact=True)
     report = article_scale.save_article_figure(fig, WORK / "panel_a.pdf",
                                                width_mm=MAP_MM, pad_pt=4.0)
@@ -59,8 +61,8 @@ def main():
     plt.close("all")
 
     # Panel letter in the same face and size as the map's "a".
-    label = plt.figure(figsize=(12 / 72, 12 / 72))
-    label.text(0, 1, "b", fontsize=8, fontweight="bold", ha="left", va="top")
+    label = plt.figure(figsize=(14 / 72, 14 / 72))
+    label.text(0, 1, "b", fontsize=PANEL_LETTER_PT, fontweight="bold", ha="left", va="top")
     label.savefig(WORK / "label_b.pdf", transparent=True)
     plt.close("all")
 
