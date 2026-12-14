@@ -171,6 +171,15 @@ def add_cluster_offsets(coords_df, radius=CLUSTER_RADIUS):
     return df
 
 
+# Map extent in the compact layout (west, east, south, north), a little wider
+# to the west than the standalone map so the latitude labels clear the
+# California site labels. The frame is then extended south and north by these
+# fractions of its height, which leaves room for the keys below the country
+# and brings the panel to the height of the workflow schematic in Figure 1.
+COMPACT_EXTENT = [-127.5, -66, 24, 50]
+COMPACT_EXTEND = (0.40, 0.03)
+
+
 def plot_us_sampling_map(coords_df, save_path=None, graticule=None, compact=False):
     """
     Plot US map with sampling sites using cartopy.
@@ -261,7 +270,7 @@ def plot_us_sampling_map(coords_df, save_path=None, graticule=None, compact=Fals
     df_conus = add_cluster_offsets(df)
 
     # Create figure
-    fig = plt.figure(figsize=(12.6, 8.2) if compact else (17.5, 7))
+    fig = plt.figure(figsize=(12.6, 11.0) if compact else (17.5, 7))
 
     # Use Albers Equal Area projection for US
     projection = ccrs.AlbersEqualArea(central_longitude=-96, central_latitude=37.5,
@@ -269,8 +278,12 @@ def plot_us_sampling_map(coords_df, save_path=None, graticule=None, compact=Fals
     ax_main = plt.axes(projection=projection)
 
     # Set extent for continental US
-    ax_main.set_extent([-129.5 if compact else -125, -66, 21.5 if compact else 24, 50],
+    ax_main.set_extent(COMPACT_EXTENT if compact else [-125, -66, 24, 50],
                        crs=ccrs.PlateCarree())
+    if compact:
+        y0, y1 = ax_main.get_ylim()
+        south, north = COMPACT_EXTEND
+        ax_main.set_ylim(y0 - south * (y1 - y0), y1 + north * (y1 - y0))
 
     # Add minimalist map features - US only
     import cartopy.io.shapereader as shpreader
