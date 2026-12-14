@@ -92,10 +92,13 @@ def ed_fig_3():
                      "from the bottom of each bar."),
         source=("This study: simulated reads scored in benchmark/results/ "
                 "(resolution.csv). Licence CC BY 4.0."))
-    # The benchmark module sets its own rcParams; keep the article font settings.
+    # The benchmark module sets its own rcParams. Keep the article font
+    # settings, and restore the spine defaults it turns off, or the twin
+    # y axes of later figures (ED Figs 5, 7 and 8) lose their right spine.
     keep = {k: matplotlib.rcParams[k] for k in (
         "pdf.fonttype", "ps.fonttype", "font.family", "font.sans-serif",
-        "mathtext.fontset", "mathtext.rm", "mathtext.it", "mathtext.bf")}
+        "mathtext.fontset", "mathtext.rm", "mathtext.it", "mathtext.bf",
+        "axes.spines.top", "axes.spines.right")}
     fig = plot_pipeline_benchmark(resolution, layout="wide")
     matplotlib.rcParams.update(keep)
     return fig
