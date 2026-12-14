@@ -171,13 +171,15 @@ def add_cluster_offsets(coords_df, radius=CLUSTER_RADIUS):
     return df
 
 
-# Map extent in the compact layout (west, east, south, north), a little wider
-# to the west than the standalone map so the latitude labels clear the
-# California site labels. The frame is then extended south and north by these
-# fractions of its height, which leaves room for the keys below the country
-# and brings the panel to the height of the workflow schematic in Figure 1.
-COMPACT_EXTENT = [-127.5, -66, 24, 50]
-COMPACT_EXTEND = (0.40, 0.03)
+# Compact layout: the frame's left and right edges pass through these
+# (lon, lat) points, just outside the westernmost site label and the Maine
+# coast, so the country fills the panel width. The frame is then extended south
+# and north by these fractions of its height, which leaves room for the keys
+# below the country and brings the panel to the height of the workflow
+# schematic in Figure 1.
+COMPACT_WEST = (-126.2, 35.0)
+COMPACT_EAST = (-66.2, 45.0)
+COMPACT_EXTEND = (0.18, 0.01)
 
 
 def plot_us_sampling_map(coords_df, save_path=None, graticule=None, compact=False):
@@ -247,10 +249,10 @@ def plot_us_sampling_map(coords_df, save_path=None, graticule=None, compact=Fals
     # neighbour: (lat_offset, lon_offset, ha, va).
     COMPACT_LABELS = {
         'Palo Alto, CA': (-0.9, 1.2, 'left', 'center'),
-        'Ontario, CA': (0.6, -1.3, 'right', 'center'),
-        'Riverside, CA': (-1.1, -1.3, 'right', 'center'),
-        'Southern California, CA': (-1.0, 0.6, 'left', 'top'),
-        'Central Oklahoma, OK': (-1.3, 5.2, 'center', 'top'),
+        'Ontario, CA': (0.9, -1.3, 'right', 'center'),
+        'Riverside, CA': (-0.9, -0.6, 'left', 'top'),
+        'Southern California, CA': (0.4, 1.9, 'left', 'center'),
+        'Central Oklahoma, OK': (-1.3, 2.5, 'center', 'top'),
         'Kansas City, MO': (-0.5, -1.2, 'right', 'center'),
         'Milan, MO': (0.0, -1.2, 'right', 'center'),
         'Ottumwa, IA': (0.8, -2.6, 'center', 'bottom'),
@@ -278,9 +280,11 @@ def plot_us_sampling_map(coords_df, save_path=None, graticule=None, compact=Fals
     ax_main = plt.axes(projection=projection)
 
     # Set extent for continental US
-    ax_main.set_extent(COMPACT_EXTENT if compact else [-125, -66, 24, 50],
-                       crs=ccrs.PlateCarree())
+    ax_main.set_extent([-125, -66, 24, 50], crs=ccrs.PlateCarree())
     if compact:
+        geo = ccrs.PlateCarree()
+        ax_main.set_xlim(projection.transform_point(*COMPACT_WEST, geo)[0],
+                         projection.transform_point(*COMPACT_EAST, geo)[0])
         y0, y1 = ax_main.get_ylim()
         south, north = COMPACT_EXTEND
         ax_main.set_ylim(y0 - south * (y1 - y0), y1 + north * (y1 - y0))
