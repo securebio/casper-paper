@@ -7,7 +7,7 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.gridspec import GridSpec
-from matplotlib.patches import Rectangle, ConnectionPatch
+from matplotlib.patches import Rectangle, Polygon
 from matplotlib.lines import Line2D
 
 # Import plotting config
@@ -420,23 +420,24 @@ def plot_panel_a(ax_tax, ax_virus, fig, kraken_data, virus_host_data, virus_data
     ax_virus.spines['bottom'].set_visible(False)
     ax_virus.spines['left'].set_visible(False)
 
-    # Draw connecting lines
-    left_bar_right_x = bar_width / 2
-    right_bar_left_x = -bar_width / 2
+    # Light grey wedge from the viral slice to the full viral-reads bar,
+    # matching the composition panel in the normalization paper. Axes
+    # positions are fixed by the GridSpec, so figure fractions stay valid
+    # when the figure is rescaled.
+    to_fig = fig.transFigure.inverted()
 
-    con_top = ConnectionPatch(
-        xyA=(left_bar_right_x, virus_top), coordsA=ax_tax.transData,
-        xyB=(right_bar_left_x, 1.0), coordsB=ax_virus.transData,
-        color='black', linewidth=1.0, linestyle='-', alpha=0.7
-    )
-    fig.add_artist(con_top)
+    def fig_xy(ax, x, y):
+        return to_fig.transform(ax.transData.transform((x, y)))
 
-    con_bottom = ConnectionPatch(
-        xyA=(left_bar_right_x, virus_bottom), coordsA=ax_tax.transData,
-        xyB=(right_bar_left_x, 0.0), coordsB=ax_virus.transData,
-        color='black', linewidth=1.0, linestyle='-', alpha=0.7
+    wedge = Polygon(
+        [fig_xy(ax_tax, bar_width / 2, virus_bottom),
+         fig_xy(ax_virus, -bar_width / 2, 0.0),
+         fig_xy(ax_virus, -bar_width / 2, 1.0),
+         fig_xy(ax_tax, bar_width / 2, virus_top)],
+        closed=True, transform=fig.transFigure,
+        facecolor='#ececec', edgecolor='none', linewidth=0, zorder=1,
     )
-    fig.add_artist(con_bottom)
+    fig.add_artist(wedge)
 
     source_data.record(
         'Fig3a',
