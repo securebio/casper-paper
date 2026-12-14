@@ -330,16 +330,19 @@ def plot_us_sampling_map(coords_df, save_path=None, graticule=None, compact=Fals
         graticule = is_article_mode()
     if graticule:
         # Meridians every 10 degrees and parallels every 5, labelled on the
-        # bottom and left edges. Drawn above the white state fill (zorder 1)
-        # and below the national outline, halos, markers and labels. Sizes are
+        # bottom and left edges. Drawn below the white state fill (zorder 1),
+        # so the lines show only outside the country. Sizes are
         # final point sizes: cartopy builds these artists at draw time, so
         # article_scale leaves them alone.
         import matplotlib.ticker as mticker
         from cartopy.mpl.ticker import LatitudeFormatter, LongitudeFormatter
         gl = ax_main.gridlines(
             crs=ccrs.PlateCarree(), draw_labels={'bottom': 'x', 'left': 'y'},
-            linewidth=0.35, color='#d0d0d0', linestyle=(0, (4, 3)), zorder=1.4,
+            linewidth=0.35, color='#d0d0d0', linestyle=(0, (4, 3)), zorder=0.5,
             x_inline=False, y_inline=False, rotate_labels=False)
+        # gridlines(zorder=) reaches only the inner line collection; the
+        # Gridliner artist that draws it sits at zorder 2 unless set here.
+        gl.set_zorder(0.5)
         gl.xlocator = mticker.FixedLocator(range(-130, -50, 10))
         gl.ylocator = mticker.FixedLocator(range(20, 60, 5))
         gl.xformatter = LongitudeFormatter(number_format='.0f')
