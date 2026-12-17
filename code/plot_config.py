@@ -646,7 +646,7 @@ def format_bp(x, pos=None):
 # ARTICLE-SCALE OUTPUT (journal final size)
 # ============================================================================
 
-# The scripts draw on a large canvas with the sizes above. For submission,
+# The scripts draw on a large canvas with the sizes above. For publication,
 # article_scale converts a finished figure to 180 mm wide with 6-8 pt type and
 # saves a vector PDF with editable text. See article_scale.py; the default
 # 'legacy' mode leaves every existing figure exactly as it was.

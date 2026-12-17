@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Final-submission Extended Data Figures 1-8 and Tables 1-2.
+"""Publication-size Extended Data Figures 1-8 and Tables 1-2.
 
     python code/make_extended_data.py            # everything
     python code/make_extended_data.py 2 6        # selected figures

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Article-scale output for journal submission.
+"""Article-scale output for publication.
 
 The figure scripts lay their panels out on a large canvas (17.5-20 in wide,
 12-26 pt type) and save a PNG. Journals want each figure at the size it is

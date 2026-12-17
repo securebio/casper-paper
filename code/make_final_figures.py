@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Final-submission versions of main Figures 1-5, with Source Data.
+"""Publication-size versions of main Figures 1-5, with Source Data.
 
     python code/make_final_figures.py            # all five
     python code/make_final_figures.py 2 4        # selected figures

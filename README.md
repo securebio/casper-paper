@@ -30,7 +30,7 @@ python code/run_all.py
 
 It runs from any directory and writes to `figures/` and `tables/`.
 
-Final-submission versions of main Figures 1-5, with their Source Data:
+Publication-size versions of main Figures 1-5, with their Source Data:
 
 ```bash
 python code/make_final_figures.py        # or e.g. `... 2 4` for selected figures
@@ -43,7 +43,7 @@ with one sheet per panel. It draws each figure with the same function as
 files in `figures/` are not touched. Figure 1b is a schematic made outside this
 repository.
 
-Final-submission Extended Data Figures 1-8 and Tables 1-2:
+Publication-size Extended Data Figures 1-8 and Tables 1-2:
 
 ```bash
 python code/make_extended_data.py        # or e.g. `... 2 6 t1` for selected items
