@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Article-scale output for publication.
+"""Convert a finished figure to its printed size.
 
 The figure scripts lay their panels out on a large canvas (17.5-20 in wide,
-12-26 pt type) and save a PNG. Journals want each figure at the size it is
-printed: 180 mm wide, type no smaller than 6 pt, vector, with live text.
+12-26 pt type). The paper's main and Extended Data figures are printed
+180 mm wide with type no smaller than 6 pt, as vector files with live text.
 
 ``to_article_scale(fig)`` converts a finished figure in place. It
 
@@ -11,22 +11,19 @@ printed: 180 mm wide, type no smaller than 6 pt, vector, with live text.
   wide, which keeps every figure-fraction offset the scripts tuned;
 * sets each text object to a real point size (6-7 pt, 8 pt bold panel
   letters) rather than scaling type with the canvas, so nothing falls
-  below the journal minimum;
+  below the minimum;
 * scales line widths, markers, tick lengths and point-based paddings to
   match, and rebuilds legends at the new type size;
 * squeezes the canvas vertically if the result would exceed
   ``max_height_mm``.
 
 ``save_article_figure`` then writes a PDF with TrueType (Type 42) text and a
-300 dpi PNG preview. Nothing here changes what the scripts draw when it is
-not called, so ``run_all.py`` output is unaffected.
+300 dpi PNG preview.
 
-Adopting it for another figure takes three lines::
-
-    import article_scale
-    article_scale.set_figure_mode('article')
-    fig = plot_something(save_path=None)
-    article_scale.save_article_figure(fig, 'figures/final/Figure_S1.pdf')
+``set_figure_mode('article')`` must be on while such a figure is drawn: it
+sets the output font settings and records how each legend was built.
+``run_all.py`` turns it on for the main and Extended Data stages and off
+('legacy') for the supplementary figures, which stay on the large canvas.
 """
 
 from pathlib import Path
@@ -82,7 +79,7 @@ def article_font_family():
 
 
 def set_figure_mode(mode):
-    """'legacy' (the large canvas, default) or 'article' (journal final size).
+    """'legacy' (the large canvas, default) or 'article' (printed size).
 
     Article mode only sets the output-related rcParams and starts recording
     how each legend was built; the figure scripts still draw on their own
@@ -110,10 +107,6 @@ def set_figure_mode(mode):
         })
         _patch_legend()
     return _MODE
-
-
-def is_article_mode():
-    return _MODE == 'article'
 
 
 def _patch_legend():

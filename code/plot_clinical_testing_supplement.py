@@ -667,8 +667,7 @@ def plot_clinical_testing_supplement(
     plt.subplots_adjust(top=0.78, bottom=0.10, left=0.08)
 
     ax_top = axes[0, 0].get_position().y1
-    # The legends are shorter at journal size, so they sit closer to the panels.
-    legend_y = ax_top + (0.155 if is_article_mode() else 0.20)
+    legend_y = ax_top + 0.155
 
     # Column 1: CASPER wastewater sequencing (WW-MGS sites) - both MU and SB
     col1_handles = [

@@ -53,8 +53,7 @@ INLINE_LABEL_MIN_PCT = 4.0
 
 # Paths are anchored to this file, not to the working directory, because the figure is drawn
 # both from here (`python -m assignment_evaluation.plot_composition`) and from
-# `code/index.qmd`, which runs
-# with `code/` as its working directory.
+# `code/run_all.py`.
 BENCHMARK_DIR = Path(__file__).resolve().parents[1]
 
 # The scored run this figure reports, and where the rendered figure belongs: alongside the

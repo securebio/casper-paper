@@ -242,14 +242,12 @@ def _build_site_info_dict(matches):
 
 
 def keep_exact_ticks(ax):
-    """At journal size, keep only the y ticks the '%d' labels show exactly.
+    """Keep only the y ticks the '%d' labels show exactly.
 
     The scaled axes print each tick as a whole-number multiple of the power
     of ten above the panel, so a tick at 2.5 would be labelled 2. Ticks at
     whole multiples are kept and the others dropped.
     """
-    if not is_article_mode():
-        return
     from matplotlib.ticker import FixedLocator
     ax.figure.canvas.draw()
     scale = 10.0 ** getattr(ax.yaxis.get_major_formatter(), 'orderOfMagnitude', 0)
@@ -1732,8 +1730,8 @@ def coverage_row(ax, months, coverage, xlim, ylabel):
     # Keep every tick mark, but on a thin row label only alternate ones so the text does
     # not overlap. Counting back from the top keeps the highest decade labelled.
     labelled = set(range(len(ticks) - 1, -1, -2)) if len(ticks) > 3 else set(range(len(ticks)))
-    if is_article_mode() and len(ticks) == 3:
-        # The row is about 5 mm tall at journal size: three 6 pt labels touch.
+    if len(ticks) == 3:
+        # The row is about 5 mm tall at printed size: three 6 pt labels touch.
         labelled = {0, 2}
     ax.set_yticklabels([compact_number(t) if i in labelled else ""
                         for i, t in enumerate(ticks)])
@@ -1767,9 +1765,8 @@ def mark_missing(ax, months, xlim):
     with mpl.rc_context({"hatch.linewidth": 1.1}):
         ax.bar(x, 0.075, width=24, facecolor="white", edgecolor=MISSING_COLOR,
                hatch="///", linewidth=0.9, zorder=2)
-    # At journal size the single line is wider than the stubs it labels.
-    note = ("No CaliciNet\ndata available" if is_article_mode()
-            else "No CaliciNet data available")
+    # On one line the note is wider than the stubs it labels.
+    note = "No CaliciNet\ndata available"
     ax.text(x.min() + (x.max() - x.min()) / 2, 0.13, note,
             ha="center", va="bottom", fontsize=TICK_FONT - 5, color="black", zorder=4)
     ax.set_xlim(*xlim)

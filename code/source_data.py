@@ -82,7 +82,7 @@ def sheets_for(prefix):
 
 
 def write_workbook(figure_number, path, title, prefix=None, label=None,
-                   script='code/make_final_figures.py', recorded_order=False):
+                   script='code/run_all.py', recorded_order=False):
     """Write Source_Data_Fig_N.xlsx from everything recorded under 'FigN'.
 
     Extended Data figures pass ``prefix='EDN'`` and ``label='Extended Data Fig. N'``.

@@ -9,12 +9,9 @@ seaborn>=0.13
 epiweeks>=2.3
 tabulate>=0.9
 
-# Source Data workbooks (code/make_final_figures.py)
+# Source Data workbooks
 openpyxl>=3.1
 
 # Sampling map. Needs GEOS and PROJ system libraries, and downloads Natural
 # Earth shapefiles on first use.
 cartopy>=0.22
-
-# Rendering code/index.qmd with Quarto
-ipykernel>=6.29
