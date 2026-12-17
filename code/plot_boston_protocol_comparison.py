@@ -34,7 +34,6 @@ from smoothing import (
 )
 from data_loaders import NWSS_PATHOGEN_MAP, filter_to_dominant_source
 import source_data
-from article_scale import is_article_mode
 from plot_mgs_pcr_clinical_lineage_panel import (
     CLINICAL_PATHOGEN_MAP,
     add_seasonal_shading,
@@ -80,14 +79,13 @@ LABEL2_FONT = 19
 TICK_FONT = 15
 CORR_FONT = 13
 
-FIG_SIZE = (19, 13)
-# At journal size (article mode) type is larger relative to the panels: the
-# canvas is taller, and each axis gets headroom so the correlation labels sit
-# above the curves instead of on them.
-ARTICLE_FIG_SIZE = (19, 15.5)
-ARTICLE_HEADROOM = 1.22
+# At printed size type is large relative to the panels: the canvas is tall,
+# and each axis gets headroom so the correlation labels sit above the curves
+# instead of on them.
+FIG_SIZE = (19, 15.5)
+HEADROOM = 1.22
 
-# Source Data sheet per row of panels (written only by make_extended_data.py).
+# Source Data sheet per row of panels (written by the ed-fig-5 stage of run_all.py).
 SOURCE_SHEETS = {'mgs': 'ED5_row1_sequencing', 'pcr': 'ED5_row2_vs_PCR',
                  'clinical': 'ED5_row3_vs_clinical'}
 
@@ -529,14 +527,6 @@ class _CleanScalarFormatter(ScalarFormatter):
         self.set_scientific(True)
         self.set_powerlimits((-2, 2))
 
-    def _set_format(self):
-        if is_article_mode():
-            # '%d' truncates: a tick at 2.5 would be labelled 2. At journal
-            # size let the formatter keep the decimals a tick needs.
-            super()._set_format()
-            return
-        self.format = '%d'
-
     def __call__(self, x, pos=None):
         if x == 0:
             return '0'
@@ -562,10 +552,9 @@ def _format_test_count(value, _pos=None):
 def _apply_axis_style(ax, is_right=False):
     ax.tick_params(axis='both', labelsize=TICK_FONT)
     ax.spines['top'].set_visible(False)
-    # Article mode: steps of 1 or 2 only, so every tick is a whole multiple of
-    # the axis multiplier and its label needs no decimals.
-    steps = {'steps': [1, 2, 10]} if is_article_mode() else {}
-    ax.yaxis.set_major_locator(MaxNLocator(nbins=3, prune='both', **steps))
+    # Steps of 1 or 2 only, so every tick is a whole multiple of the axis
+    # multiplier and its label needs no decimals.
+    ax.yaxis.set_major_locator(MaxNLocator(nbins=3, prune='both', steps=[1, 2, 10]))
     ax.yaxis.set_major_formatter(_CleanScalarFormatter(useMathText=False))
     ax.yaxis.get_offset_text().set_fontsize(TICK_FONT - 2)
     if not is_right:
@@ -720,8 +709,7 @@ def plot_boston_protocol_comparison(mgs_data_dict, nwss_data_dict,
 
     n_rows, n_cols = len(ROWS), len(PATHOGEN_KEYS) * len(SITES)
 
-    article = is_article_mode()
-    fig = plt.figure(figsize=ARTICLE_FIG_SIZE if article else FIG_SIZE)
+    fig = plt.figure(figsize=FIG_SIZE)
     # The two outfalls of a target share a left axis, so only the South panel
     # is labelled and the pair can sit almost flush. A narrow spacer column
     # separates the targets, where a labelled left axis does need clearance.
@@ -797,16 +785,13 @@ def plot_boston_protocol_comparison(mgs_data_dict, nwss_data_dict,
                         ((pcr_units(nwss_data_dict) or 'concentration')
                          if row_key == 'pcr' else 'positive tests per week'),
                         source_data.SOURCES['nwss' if row_key == 'pcr' else 'mgh'])
-                    top = comparison['smoothed_values'].max() * 1.1
-                    if article:
-                        top *= ARTICLE_HEADROOM
+                    top = comparison['smoothed_values'].max() * 1.1 * HEADROOM
                     if top > 0:
                         ax2.set_ylim(bottom=-top * 0.05, top=top)
 
             group_top = group_tops[pathogen_key]
-            if group_top and article:
-                group_top *= ARTICLE_HEADROOM
             if group_top:
+                group_top *= HEADROOM
                 ax1.set_ylim(bottom=-group_top * 0.05, top=group_top)
 
             # Correlation annotations, taken from the exported table so figure
@@ -829,7 +814,7 @@ def plot_boston_protocol_comparison(mgs_data_dict, nwss_data_dict,
             _annotate_correlations(
                 ax1, entries,
                 side='right' if pathogen_key in RIGHT_ANNOTATED else 'left',
-                line_step=0.085 if article else 0.13)
+                line_step=0.085)
 
             buffer = pd.Timedelta(days=7)
             ax1.set_xlim(date_min - buffer, date_max + buffer)
@@ -862,8 +847,7 @@ def plot_boston_protocol_comparison(mgs_data_dict, nwss_data_dict,
 
     _add_annotations(fig, axes, n_rows, n_cols,
                      pcr_unit=pcr_units(nwss_data_dict))
-    if article:
-        _drop_duplicate_tick_labels(fig)
+    _drop_duplicate_tick_labels(fig)
 
     _drawn = corr_df[(corr_df['series'] == 'smoothed weekly')
                      & (corr_df['metric'] == METRIC_NORM)
@@ -898,8 +882,8 @@ def _add_annotations(fig, axes, n_rows, n_cols, pcr_unit=None):
     plt.subplots_adjust(top=0.82, bottom=0.06, left=0.10, right=0.93)
 
     top_positions = [axes[0, c].get_position() for c in range(n_cols)]
-    # Clear of the '1e-5' axis multiplier, which is taller at journal size.
-    title_y = top_positions[0].y1 + (0.026 if is_article_mode() else 0.012)
+    # Clear of the '1e-5' axis multiplier above the panel.
+    title_y = top_positions[0].y1 + 0.026
     header_y = title_y + 0.035
     header_height = 0.038
 

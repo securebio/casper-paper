@@ -139,9 +139,9 @@ def plot_vv_family_timeseries_all(vv_family_data, save_path=None, n_top_families
         ncols,
         figure=fig,
         height_ratios=[header_height/row_height] + [1]*nrows_mu + [header_height/row_height] + [1]*nrows_sb,
-        # At journal size the type is larger relative to the panels, so
-        # rows need more room between an axis and the title below it.
-        hspace=0.55 if is_article_mode() else 0.35,
+        # At printed size the type is large relative to the panels, so
+        # rows need room between an axis and the title below it.
+        hspace=0.55,
         wspace=0.15,
         left=0.08,
         right=0.98,

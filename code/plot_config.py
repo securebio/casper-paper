@@ -643,20 +643,18 @@ def format_bp(x, pos=None):
 
 
 # ============================================================================
-# ARTICLE-SCALE OUTPUT (journal final size)
+# PRINTED-SIZE OUTPUT
 # ============================================================================
 
-# The scripts draw on a large canvas with the sizes above. For publication,
-# article_scale converts a finished figure to 180 mm wide with 6-8 pt type and
-# saves a vector PDF with editable text. See article_scale.py; the default
-# 'legacy' mode leaves every existing figure exactly as it was.
+# The scripts draw on a large canvas with the sizes above. article_scale
+# converts a finished main or Extended Data figure to 180 mm wide with 6-8 pt
+# type and saves a vector PDF with editable text. See article_scale.py.
 from article_scale import (  # noqa: E402,F401
     ARTICLE_FONT_LABEL,
     ARTICLE_FONT_MIN,
     ARTICLE_FONT_PANEL,
     ARTICLE_MAX_HEIGHT_MM,
     ARTICLE_WIDTH_MM,
-    is_article_mode,
     save_article_figure,
     set_figure_mode,
     to_article_scale,

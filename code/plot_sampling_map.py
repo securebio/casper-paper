@@ -76,12 +76,6 @@ CLUSTER_RADIUS_BY_CITY = {
     'Kansas City, MO': 0.16,
 }
 
-# Legend fonts, listed with fallbacks because Avenir ships only with macOS.
-# 'Avenir Next' is registered at weight 700 and carries the bold title; plain
-# 'Avenir' carries the entries.
-LEGEND_FONT_FAMILY = ['Avenir', 'Nimbus Sans', 'DejaVu Sans', 'sans-serif']
-LEGEND_TITLE_FONT_FAMILY = ['Avenir Next', 'Nimbus Sans', 'DejaVu Sans',
-                            'sans-serif']
 
 
 def loc_type_marker(loc_type):
@@ -182,7 +176,7 @@ COMPACT_EAST = (-66.2, 45.0)
 COMPACT_EXTEND = (0.18, 0.01)
 
 
-def plot_us_sampling_map(coords_df, save_path=None, graticule=None, compact=False):
+def plot_us_sampling_map(coords_df, save_path=None, graticule=True):
     """
     Plot US map with sampling sites using cartopy.
 
@@ -197,15 +191,12 @@ def plot_us_sampling_map(coords_df, save_path=None, graticule=None, compact=Fals
     Args:
         coords_df: DataFrame from load_site_coordinates()
         save_path: Optional path to save figure
-        graticule: Draw labelled latitude/longitude lines. Defaults to on for
-            the journal-size figure (plot_config.is_article_mode()) and off
-            otherwise, which leaves figures/sampling_map.png as it was.
+        graticule: Draw labelled latitude/longitude lines.
 
-        compact: Layout for the assembled Figure 1, where the map shares the
-            page width with the workflow schematic: both keys sit inside the
-            map frame (lower left and lower right), and the map extends a
-            little further west so the latitude labels clear the California
-            site labels.
+    The layout is the one for Figure 1, where the map shares the page width
+    with the workflow schematic: both keys sit inside the map frame (lower
+    left and lower right), and the map extends a little further west so the
+    latitude labels clear the California site labels.
 
     Returns:
         fig, ax_main: Matplotlib figure and map axes
@@ -241,10 +232,10 @@ def plot_us_sampling_map(coords_df, save_path=None, graticule=None, compact=Fals
         'Miami, FL': ('right', 'center'),
     }
 
-    # Site labels and keys: one step smaller where the map is narrower.
-    key_size = FONT_SIZE_BASE if compact else FONT_SIZE_LARGE
+    # Site labels and keys.
+    key_size = FONT_SIZE_BASE
 
-    # The compact layout draws labels larger relative to the map, so each
+    # Labels are large relative to the map, so each
     # label is anchored by an edge beside its marker and cannot grow into a
     # neighbour: (lat_offset, lon_offset, ha, va).
     COMPACT_LABELS = {
@@ -272,7 +263,7 @@ def plot_us_sampling_map(coords_df, save_path=None, graticule=None, compact=Fals
     df_conus = add_cluster_offsets(df)
 
     # Create figure
-    fig = plt.figure(figsize=(12.6, 11.0) if compact else (17.5, 7))
+    fig = plt.figure(figsize=(12.6, 11.0))
 
     # Use Albers Equal Area projection for US
     projection = ccrs.AlbersEqualArea(central_longitude=-96, central_latitude=37.5,
@@ -281,13 +272,12 @@ def plot_us_sampling_map(coords_df, save_path=None, graticule=None, compact=Fals
 
     # Set extent for continental US
     ax_main.set_extent([-125, -66, 24, 50], crs=ccrs.PlateCarree())
-    if compact:
-        geo = ccrs.PlateCarree()
-        ax_main.set_xlim(projection.transform_point(*COMPACT_WEST, geo)[0],
-                         projection.transform_point(*COMPACT_EAST, geo)[0])
-        y0, y1 = ax_main.get_ylim()
-        south, north = COMPACT_EXTEND
-        ax_main.set_ylim(y0 - south * (y1 - y0), y1 + north * (y1 - y0))
+    geo = ccrs.PlateCarree()
+    ax_main.set_xlim(projection.transform_point(*COMPACT_WEST, geo)[0],
+                     projection.transform_point(*COMPACT_EAST, geo)[0])
+    y0, y1 = ax_main.get_ylim()
+    south, north = COMPACT_EXTEND
+    ax_main.set_ylim(y0 - south * (y1 - y0), y1 + north * (y1 - y0))
 
     # Add minimalist map features - US only
     import cartopy.io.shapereader as shpreader
@@ -326,8 +316,6 @@ def plot_us_sampling_map(coords_df, save_path=None, graticule=None, compact=Fals
     ax_main.set_xticks([])
     ax_main.set_yticks([])
 
-    if graticule is None:
-        graticule = is_article_mode()
     if graticule:
         # Meridians every 10 degrees and parallels every 5, labelled on the
         # bottom and left edges. Drawn below the white state fill (zorder 1),
@@ -398,7 +386,7 @@ def plot_us_sampling_map(coords_df, save_path=None, graticule=None, compact=Fals
             lat_offset, lon_offset = LABEL_OFFSETS.get(label, (0.8, 0.0))
 
             ha, va = LABEL_ALIGNMENTS.get(label, ('center', 'bottom'))
-            if compact and label in COMPACT_LABELS:
+            if label in COMPACT_LABELS:
                 lat_offset, lon_offset, ha, va = COMPACT_LABELS[label]
 
             ax_main.text(mean_lon + lon_offset, mean_lat + lat_offset, label,
@@ -437,26 +425,18 @@ def plot_us_sampling_map(coords_df, save_path=None, graticule=None, compact=Fals
 
     common = dict(frameon=False, fontsize=key_size, labelspacing=0.7,
                   handletextpad=0.1, borderpad=0.0)
-    # The journal wants one sans-serif face with live text, so the final
-    # figure uses the figure font for the keys instead of Avenir.
-    legend_family = plt.rcParams['font.sans-serif'] if is_article_mode() else LEGEND_FONT_FAMILY
-    title_family = (plt.rcParams['font.sans-serif'] if is_article_mode()
-                    else LEGEND_TITLE_FONT_FAMILY)
-    title_font = FontProperties(family=title_family, weight='bold',
+    # One sans-serif face with live text throughout: the keys use the
+    # figure font.
+    legend_family = plt.rcParams['font.sans-serif']
+    title_font = FontProperties(family=legend_family, weight='bold',
                                 size=key_size)
 
-    # Both keys stack just outside the right edge of the map, processing
-    # partner above location type. The axes is shrunk to leave room: legends
-    # carry clip_on=True, so anything overflowing the canvas is cut even by
-    # bbox_inches='tight'. clip_on is cleared below as a second guard.
-    if compact:
-        ax_main.set_position([0.0, 0.0, 1.0, 1.0])
-        lab_anchor, shape_anchor, key_loc = (0.035, 0.0), (1.0, 0.0), 'lower left'
-        shape_loc = 'lower right'
-    else:
-        ax_main.set_position([0.0, 0.0, 0.74, 1.0])
-        lab_anchor, shape_anchor, key_loc = (0.90, 1.0), (0.90, 0.62), 'upper left'
-        shape_loc = key_loc
+    # Both keys sit inside the map frame, processing partner lower left and
+    # location type lower right. Legends carry clip_on=True; it is cleared
+    # below so nothing is cut at the canvas edge.
+    ax_main.set_position([0.0, 0.0, 1.0, 1.0])
+    lab_anchor, shape_anchor, key_loc = (0.035, 0.0), (1.0, 0.0), 'lower left'
+    shape_loc = 'lower right'
     lab_legend = ax_main.legend(
         handles=lab_handles, labels=['University of Missouri', 'SecureBio', 'Both'],
         title='Sample processing partner',
@@ -477,11 +457,10 @@ def plot_us_sampling_map(coords_df, save_path=None, graticule=None, compact=Fals
         for text in legend.get_texts():
             text.set_fontfamily(legend_family)
 
-    if is_article_mode():
-        # Panel letter for the assembled Figure 1 (panel b is a schematic
-        # made outside this repository).
-        fig.text(0.0, 1.0, 'a', fontsize=FONT_SIZE_LARGE + 8, fontweight='bold',
-                 ha='left', va='top')
+    # Panel letter for the assembled Figure 1 (panel b is a schematic made
+    # outside this repository).
+    fig.text(0.0, 1.0, 'a', fontsize=FONT_SIZE_LARGE + 8, fontweight='bold',
+             ha='left', va='top')
 
     _record_source_data(df_conus)
 
