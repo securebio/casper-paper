@@ -30,6 +30,36 @@ python code/run_all.py
 
 It runs from any directory and writes to `figures/` and `tables/`.
 
+Publication-size versions of main Figures 1-5, with their Source Data:
+
+```bash
+python code/make_final_figures.py        # or e.g. `... 2 4` for selected figures
+```
+
+This writes `figures/final/Figure_N.pdf` (vector, editable text, 180 mm wide, type
+6-8 pt) with a PNG preview beside each, and `source_data/Source_Data_Fig_N.xlsx`
+with one sheet per panel. It draws each figure with the same function as
+`run_all.py`, then converts it to journal size (`code/article_scale.py`); the
+files in `figures/` are not touched. Figure 1b is a schematic made outside this
+repository.
+
+Publication-size Extended Data Figures 1-8 and Tables 1-2:
+
+```bash
+python code/make_extended_data.py        # or e.g. `... 2 6 t1` for selected items
+```
+
+This writes `figures/final/Extended_Data_Fig_N.pdf` and `.png` (180 mm wide, at most
+225 mm tall, type 6 pt or larger), `source_data/Source_Data_Extended_Data_Fig_N.xlsx`,
+and `figures/final/Extended_Data_Table_N.pdf` and `.png`, typeset verbatim from
+`tables/nwss_correlation_table.tsv` and `tables/clinical_correlation_table.tsv`. The
+figures are the supplementary figures `run_all.py` draws (read pairs, taxonomic
+composition, pipeline benchmark, VV family composition, protocol comparison, pathogen
+read counts, PCR comparison for all sites, clinical testing), laid out for the journal
+page. Both drivers stop if a figure is the wrong size, has type under 6 pt, embeds a
+font other than TrueType Arial, or (Extended Data) has text cut by the page edge or
+overlapping other text; the measurements are in `figures/final/report*.json`.
+
 `code/index.qmd` produces the same outputs as a rendered notebook, with the
 statistics and tables inline. It needs [Quarto](https://quarto.org) and must be
 rendered from `code/`:
@@ -44,7 +74,8 @@ cd code && quarto render index.qmd
 |---|---|
 | `data/` | inputs |
 | `code/` | the scripts that read `data/` and write `figures/` and `tables/` |
-| `figures/` | generated figures |
+| `figures/` | generated figures; `figures/final/` holds the journal-size main and Extended Data figures and tables |
+| `source_data/` | per-figure Source Data workbooks |
 | `tables/` | generated tables |
 
 

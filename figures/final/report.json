@@ -1,0 +1,168 @@
+{
+ "1": {
+  "pdf": "figures/final/Figure_1.pdf",
+  "png": "figures/final/Figure_1.png",
+  "width_mm": 180.0,
+  "height_mm": 87.81912526518259,
+  "min_fontsize": 6.0,
+  "n_text": 36,
+  "below_minimum": [],
+  "font": "Arial",
+  "page_mm": [
+   180.0,
+   87.82
+  ],
+  "fonts": "name                                 type              encoding         emb sub uni object ID\n------------------------------------ ----------------- ---------------- --- --- --- ---------\nFKJVOY+Arial-BoldMT                  CID TrueType      Identity-H       yes yes yes     15  0\nDHCPCE+ArialMT                       CID TrueType      Identity-H       yes yes yes     22  0\n",
+  "source_data": {
+   "path": "source_data/Source_Data_Fig_1.xlsx",
+   "sheets": [
+    "README",
+    "Fig1a"
+   ],
+   "rows": {
+    "Fig1a": 27
+   },
+   "bytes": 8145
+  }
+ },
+ "2": {
+  "pdf": "figures/final/Figure_2.pdf",
+  "png": "figures/final/Figure_2.png",
+  "width_mm": 180.0,
+  "height_mm": 158.4989810620294,
+  "min_fontsize": 7.0,
+  "n_text": 139,
+  "below_minimum": [],
+  "font": "Arial",
+  "page_mm": [
+   180.0,
+   158.5
+  ],
+  "fonts": "name                                 type              encoding         emb sub uni object ID\n------------------------------------ ----------------- ---------------- --- --- --- ---------\nDWDJWZ+Arial-BoldMT                  CID TrueType      Identity-H       yes yes yes     74  0\nFJGKBR+ArialMT                       CID TrueType      Identity-H       yes yes yes     81  0\n",
+  "source_data": {
+   "path": "source_data/Source_Data_Fig_2.xlsx",
+   "sheets": [
+    "README",
+    "Fig2a",
+    "Fig2b",
+    "Fig2c",
+    "Fig2d",
+    "Fig2e",
+    "Fig2e_cost"
+   ],
+   "rows": {
+    "Fig2a": 1206,
+    "Fig2b": 1206,
+    "Fig2c": 3186,
+    "Fig2d": 240,
+    "Fig2e": 22,
+    "Fig2e_cost": 49
+   },
+   "bytes": 153010
+  }
+ },
+ "3": {
+  "pdf": "figures/final/Figure_3.pdf",
+  "png": "figures/final/Figure_3.png",
+  "width_mm": 180.0,
+  "height_mm": 214.63066230404453,
+  "min_fontsize": 7.0,
+  "n_text": 131,
+  "below_minimum": [],
+  "font": "Arial",
+  "page_mm": [
+   180.0,
+   214.63
+  ],
+  "fonts": "name                                 type              encoding         emb sub uni object ID\n------------------------------------ ----------------- ---------------- --- --- --- ---------\nXRWBPC+Arial-BoldMT                  CID TrueType      Identity-H       yes yes yes     54  0\nBTVFQW+ArialMT                       CID TrueType      Identity-H       yes yes yes     61  0\n",
+  "source_data": {
+   "path": "source_data/Source_Data_Fig_3.xlsx",
+   "sheets": [
+    "README",
+    "Fig3a",
+    "Fig3b",
+    "Fig3c",
+    "Fig3d",
+    "Fig3e"
+   ],
+   "rows": {
+    "Fig3a": 12,
+    "Fig3b": 174,
+    "Fig3c": 2256,
+    "Fig3d": 1206,
+    "Fig3e": 2972
+   },
+   "bytes": 272631
+  }
+ },
+ "4": {
+  "pdf": "figures/final/Figure_4.pdf",
+  "png": "figures/final/Figure_4.png",
+  "width_mm": 180.00000000000003,
+  "height_mm": 214.64245690753967,
+  "min_fontsize": 6.0,
+  "n_text": 190,
+  "below_minimum": [],
+  "font": "Arial",
+  "page_mm": [
+   180.0,
+   214.64
+  ],
+  "fonts": "name                                 type              encoding         emb sub uni object ID\n------------------------------------ ----------------- ---------------- --- --- --- ---------\nEYIZPP+Arial-BoldMT                  CID TrueType      Identity-H       yes yes yes    124  0\nCCLWEU+ArialMT                       CID TrueType      Identity-H       yes yes yes    131  0\n",
+  "source_data": {
+   "path": "source_data/Source_Data_Fig_4.xlsx",
+   "sheets": [
+    "README",
+    "Fig4a",
+    "Fig4b",
+    "Fig4c"
+   ],
+   "rows": {
+    "Fig4a": 290,
+    "Fig4b": 1206,
+    "Fig4c": 23246
+   },
+   "bytes": 961721
+  }
+ },
+ "5": {
+  "pdf": "figures/final/Figure_5.pdf",
+  "png": "figures/final/Figure_5.png",
+  "width_mm": 180.0,
+  "height_mm": 177.6528381187537,
+  "min_fontsize": 6.0,
+  "n_text": 231,
+  "below_minimum": [],
+  "font": "Arial",
+  "page_mm": [
+   180.0,
+   177.65
+  ],
+  "fonts": "name                                 type              encoding         emb sub uni object ID\n------------------------------------ ----------------- ---------------- --- --- --- ---------\nFXVTYX+Arial-BoldMT                  CID TrueType      Identity-H       yes yes yes     17  0\nFKNZZM+ArialMT                       CID TrueType      Identity-H       yes yes yes     24  0\n",
+  "source_data": {
+   "path": "source_data/Source_Data_Fig_5.xlsx",
+   "sheets": [
+    "README",
+    "Fig5a",
+    "Fig5a_spearman",
+    "Fig5b",
+    "Fig5b_spearman",
+    "Fig5c",
+    "Fig5c_coverage",
+    "Fig5d",
+    "Fig5d_coverage"
+   ],
+   "rows": {
+    "Fig5a": 1683,
+    "Fig5a_spearman": 15,
+    "Fig5b": 423,
+    "Fig5b_spearman": 6,
+    "Fig5c": 267,
+    "Fig5c_coverage": 25,
+    "Fig5d": 226,
+    "Fig5d_coverage": 25
+   },
+   "bytes": 141353
+  }
+ }
+}

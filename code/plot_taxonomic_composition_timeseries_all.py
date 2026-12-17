@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 _FIGURES_DIR = Path(__file__).resolve().parent.parent / "figures"
 from plot_config import *
 from plot_config import _state_from_site_name
+import source_data
 
 # Import data loading functions
 from data_loaders import (
@@ -127,7 +128,9 @@ def plot_taxonomic_composition_timeseries_all(kraken_data, save_path=None):
         ncols,
         figure=fig,
         height_ratios=[header_height/row_height] + [1]*nrows_mu + [header_height/row_height] + [1]*nrows_sb,
-        hspace=0.35,
+        # At journal size the type is larger relative to the panels, so
+        # rows need more room between an axis and the title below it.
+        hspace=0.55 if is_article_mode() else 0.35,
         wspace=0.15,
         left=0.08,
         right=0.98,
@@ -153,6 +156,27 @@ def plot_taxonomic_composition_timeseries_all(kraken_data, save_path=None):
     # Filter data by sequencing lab for each section
     mu_df = df[df['sequencing_lab'] == 'MU']
     sb_df = df[df['sequencing_lab'] == 'SB']
+
+    _order = {(lab, s): i + 1 for i, (lab, s) in enumerate(
+        [('MU', s) for s in mu_sites] + [('SB', s) for s in sb_sites])}
+    _rows = df.copy()
+    _rows['panel_order'] = [
+        _order.get(k) for k in zip(_rows['sequencing_lab'], _rows['site_name'])]
+    _keep = ['panel_order', 'sequencing_lab', 'site_name', 'date']
+    if 'sra_accession' in _rows.columns:
+        _keep.append('sra_accession')
+    source_data.record(
+        'ED2',
+        _rows.dropna(subset=['panel_order']).sort_values(['panel_order', 'date'])[
+            _keep + [fraction_cols[c] for c in categories]].rename(
+                columns={fraction_cols[c]: f'fraction_{category_labels[c].lower()}'
+                         for c in categories}),
+        description=('Taxonomic composition over time: one stacked bar per sample, one '
+                     'panel per site and sequencing laboratory (panel_order runs left to '
+                     'right, top to bottom; MU-sequenced panels first). Columns are the '
+                     'fraction of profiled read pairs in each category, in stacking order '
+                     'from the bottom: viruses, eukaryota, bacteria, archaea, unclassified '
+                     '(all excluding ribosomal reads) and ribosomal. Fractions sum to 1.'))
 
     # Plot MU sites (no date labels - they go on SB section only)
     _plot_sites_on_axes(axes_mu, mu_sites, mu_df, categories, fraction_cols, colors,

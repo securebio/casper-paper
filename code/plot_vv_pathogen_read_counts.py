@@ -94,6 +94,16 @@ def plot_vv_pathogen_read_counts(save_path=None, highlight_sites=None):
         row_top_rule=row_top_from_data_max,
         save_path=save_path,
         highlight_sites=highlight_sites,
+        source_sheet='ED6',
+        source_value_name='read_pairs_assigned_to_clade',
+        source_description=(
+            'Read pairs assigned to each pathogen clade by the vertebrate-infecting '
+            'virus workflow, not adjusted for sequencing depth; one panel per pathogen. '
+            'series = "sample" for the points (highlighted sites only; one row per '
+            'sample) or "smoothed trend" for the lines (centred five-week moving '
+            'average on MMWR weeks). drawn_as says whether the series is coloured or a '
+            'grey "other sites" line. The y axis is symmetric-log, linear below 1 read '
+            'pair, so zeros sit on the axis floor.'),
     )
 
 

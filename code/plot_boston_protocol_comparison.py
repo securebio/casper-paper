@@ -27,11 +27,14 @@ from plot_config import (
 )
 from smoothing import (
     MIN_OVERLAP_WEEKS,
+    MGS_KERNEL,
     SOURCE_KERNELS,
     calculate_mmwr_smoothed_trend,
     spearman_on_smoothed,
 )
 from data_loaders import NWSS_PATHOGEN_MAP, filter_to_dominant_source
+import source_data
+from article_scale import is_article_mode
 from plot_mgs_pcr_clinical_lineage_panel import (
     CLINICAL_PATHOGEN_MAP,
     add_seasonal_shading,
@@ -78,6 +81,37 @@ TICK_FONT = 15
 CORR_FONT = 13
 
 FIG_SIZE = (19, 13)
+# At journal size (article mode) type is larger relative to the panels: the
+# canvas is taller, and each axis gets headroom so the correlation labels sit
+# above the curves instead of on them.
+ARTICLE_FIG_SIZE = (19, 15.5)
+ARTICLE_HEADROOM = 1.22
+
+# Source Data sheet per row of panels (written only by make_extended_data.py).
+SOURCE_SHEETS = {'mgs': 'ED5_row1_sequencing', 'pcr': 'ED5_row2_vs_PCR',
+                 'clinical': 'ED5_row3_vs_clinical'}
+
+
+def _record_line(row_key, pathogen_label, site, series, frame, units, source):
+    """Source Data for one drawn line."""
+    source_data.record(
+        SOURCE_SHEETS[row_key],
+        pd.DataFrame({
+            'pathogen': pathogen_label, 'site_name': site, 'series': series,
+            'week_date': pd.to_datetime(frame['date']).to_numpy(),
+            'mmwr_year': frame['mmwr_year'].to_numpy(),
+            'mmwr_week': frame['mmwr_week'].to_numpy(),
+            'smoothed_value': frame['smoothed_values'].to_numpy(float),
+            'units': units, 'source': source}),
+        description=('Smoothed weekly series as drawn (centred five-week moving average '
+                     'on MMWR weeks), one row per week per line, for the two Boston Deer '
+                     'Island outfalls sequenced by both laboratories. MU protocol = '
+                     'University of Missouri (solid lines), SB protocol = SecureBio '
+                     '(dashed lines), both on the left axis; the comparator, where '
+                     'present, is on the right axis. Rows 2 and 3 draw the sequencing '
+                     'series only as far as the comparator has data.'),
+        source=' | '.join([source_data.SOURCES['casper'], source_data.SOURCES['nwss'],
+                           source_data.SOURCES['mgh']]))
 
 OUTPUT_PATH = '../figures/boston_protocol_comparison.png'
 # Formatted for the supplement; the tidy long-form source is written alongside
@@ -164,9 +198,9 @@ def prepare_site_series(mgs_data_dict, nwss_data_dict, clinical_data,
                 samples = _lab_samples(mgs_data, site, lab, taxids)
                 if samples.empty:
                     continue
-                smoothed = calculate_mmwr_smoothed_trend(samples, 'date', mgs_col)
+                smoothed = calculate_mmwr_smoothed_trend(samples, 'date', mgs_col, kernel=MGS_KERNEL)
                 raw = calculate_mmwr_smoothed_trend(samples, 'date',
-                                                    RAW_ABUNDANCE_COL)
+                                                    RAW_ABUNDANCE_COL, kernel=MGS_KERNEL)
                 labs[lab] = {
                     'samples': samples,
                     'smoothed': smoothed if not smoothed.empty else None,
@@ -496,6 +530,11 @@ class _CleanScalarFormatter(ScalarFormatter):
         self.set_powerlimits((-2, 2))
 
     def _set_format(self):
+        if is_article_mode():
+            # '%d' truncates: a tick at 2.5 would be labelled 2. At journal
+            # size let the formatter keep the decimals a tick needs.
+            super()._set_format()
+            return
         self.format = '%d'
 
     def __call__(self, x, pos=None):
@@ -523,12 +562,37 @@ def _format_test_count(value, _pos=None):
 def _apply_axis_style(ax, is_right=False):
     ax.tick_params(axis='both', labelsize=TICK_FONT)
     ax.spines['top'].set_visible(False)
-    ax.yaxis.set_major_locator(MaxNLocator(nbins=3, prune='both'))
+    # Article mode: steps of 1 or 2 only, so every tick is a whole multiple of
+    # the axis multiplier and its label needs no decimals.
+    steps = {'steps': [1, 2, 10]} if is_article_mode() else {}
+    ax.yaxis.set_major_locator(MaxNLocator(nbins=3, prune='both', **steps))
     ax.yaxis.set_major_formatter(_CleanScalarFormatter(useMathText=False))
     ax.yaxis.get_offset_text().set_fontsize(TICK_FONT - 2)
     if not is_right:
         ax.grid(True, alpha=0.3, zorder=1)
         ax.set_axisbelow(True)
+
+
+def _drop_duplicate_tick_labels(fig):
+    """Remove y ticks whose integer label repeats the one below it.
+
+    The axis formatter prints whole multiples of the axis multiplier, so ticks
+    at 0, 0.5 and 1 (x 1e5) would read 0, 0, 1.
+    """
+    from matplotlib.ticker import FixedLocator
+    fig.canvas.draw()
+    for ax in fig.axes:
+        locs = [loc for loc in ax.yaxis.get_majorticklocs()
+                if ax.get_ylim()[0] <= loc <= ax.get_ylim()[1]]
+        formatter = ax.yaxis.get_major_formatter()
+        seen, keep = set(), []
+        for loc in locs:
+            label = formatter(loc)
+            if label not in seen:
+                seen.add(label)
+                keep.append(loc)
+        if len(keep) < len(locs):
+            ax.yaxis.set_major_locator(FixedLocator(keep))
 
 
 def _clip(smoothed, date_min, date_max):
@@ -622,11 +686,11 @@ def _group_mgs_top(series, pathogen_key, date_min, date_max):
 RIGHT_ANNOTATED = {'influenza_a', 'rsv'}
 
 
-def _annotate_correlations(ax, entries, side='left'):
+def _annotate_correlations(ax, entries, side='left', line_step=0.13):
     """Stack ``(prefix, text)`` correlation labels in a top corner of a panel."""
     x, align = (0.04, 'left') if side == 'left' else (0.96, 'right')
     for i, (prefix, text) in enumerate(entries):
-        y = 0.94 - i * 0.13
+        y = 0.94 - i * line_step
         label = f'{prefix} {text}' if prefix else text
         ax.text(x, y, label, transform=ax.transAxes, ha=align, va='center',
                 fontsize=CORR_FONT, color='black', zorder=10)
@@ -656,7 +720,8 @@ def plot_boston_protocol_comparison(mgs_data_dict, nwss_data_dict,
 
     n_rows, n_cols = len(ROWS), len(PATHOGEN_KEYS) * len(SITES)
 
-    fig = plt.figure(figsize=FIG_SIZE)
+    article = is_article_mode()
+    fig = plt.figure(figsize=ARTICLE_FIG_SIZE if article else FIG_SIZE)
     # The two outfalls of a target share a left axis, so only the South panel
     # is labelled and the pair can sit almost flush. A narrow spacer column
     # separates the targets, where a labelled left axis does need clearance.
@@ -712,6 +777,10 @@ def plot_boston_protocol_comparison(mgs_data_dict, nwss_data_dict,
                          color=color, linewidth=LINE_WIDTH * 1.5,
                          linestyle=LAB_STYLES[lab], alpha=LINE_ALPHA,
                          label=lab, zorder=4)
+                _record_line(row_key, NWSS_PATHOGEN_MAP[pathogen_key]['label'], site,
+                             f'Wastewater sequencing, {lab} protocol (left axis)',
+                             display, 'pathogen / tobamovirus read pairs',
+                             source_data.SOURCES['casper'])
 
             if row_key != 'mgs':
                 comparison = _clip(entry[row_key], date_min, draw_max)
@@ -720,11 +789,23 @@ def plot_boston_protocol_comparison(mgs_data_dict, nwss_data_dict,
                              color=COMPARISON_COLOR, linewidth=LINE_WIDTH * 1.5,
                              linestyle=COMPARISON_STYLE[row_key],
                              alpha=LINE_ALPHA, zorder=2)
+                    _record_line(
+                        row_key, NWSS_PATHOGEN_MAP[pathogen_key]['label'], site,
+                        ('Wastewater PCR (right axis)' if row_key == 'pcr'
+                         else 'MGH clinical testing (right axis)'),
+                        comparison,
+                        ((pcr_units(nwss_data_dict) or 'concentration')
+                         if row_key == 'pcr' else 'positive tests per week'),
+                        source_data.SOURCES['nwss' if row_key == 'pcr' else 'mgh'])
                     top = comparison['smoothed_values'].max() * 1.1
+                    if article:
+                        top *= ARTICLE_HEADROOM
                     if top > 0:
                         ax2.set_ylim(bottom=-top * 0.05, top=top)
 
             group_top = group_tops[pathogen_key]
+            if group_top and article:
+                group_top *= ARTICLE_HEADROOM
             if group_top:
                 ax1.set_ylim(bottom=-group_top * 0.05, top=group_top)
 
@@ -747,7 +828,8 @@ def plot_boston_protocol_comparison(mgs_data_dict, nwss_data_dict,
             ]
             _annotate_correlations(
                 ax1, entries,
-                side='right' if pathogen_key in RIGHT_ANNOTATED else 'left')
+                side='right' if pathogen_key in RIGHT_ANNOTATED else 'left',
+                line_step=0.085 if article else 0.13)
 
             buffer = pd.Timedelta(days=7)
             ax1.set_xlim(date_min - buffer, date_max + buffer)
@@ -780,6 +862,22 @@ def plot_boston_protocol_comparison(mgs_data_dict, nwss_data_dict,
 
     _add_annotations(fig, axes, n_rows, n_cols,
                      pcr_unit=pcr_units(nwss_data_dict))
+    if article:
+        _drop_duplicate_tick_labels(fig)
+
+    _drawn = corr_df[(corr_df['series'] == 'smoothed weekly')
+                     & (corr_df['metric'] == METRIC_NORM)
+                     & (corr_df['n_points'] >= MIN_OVERLAP_WEEKS)]
+    source_data.record(
+        'ED5_spearman',
+        _drawn[['pathogen', 'site_name', 'comparison', 'seq_lab', 'r_value', 'p_value',
+                'n_points']].rename(columns={
+                    'seq_lab': 'protocol', 'r_value': 'spearman_r',
+                    'n_points': 'n_overlapping_weeks'}),
+        description=('Spearman correlations printed in the panels (R, with *** for '
+                     'P < 0.001, ** P < 0.01, * P < 0.05, and the number of overlapping '
+                     'MMWR weeks in parentheses), computed between the two smoothed '
+                     'weekly series.'))
 
     display_table = build_display_table(corr_df)
     if table_path:
@@ -800,7 +898,8 @@ def _add_annotations(fig, axes, n_rows, n_cols, pcr_unit=None):
     plt.subplots_adjust(top=0.82, bottom=0.06, left=0.10, right=0.93)
 
     top_positions = [axes[0, c].get_position() for c in range(n_cols)]
-    title_y = top_positions[0].y1 + 0.012
+    # Clear of the '1e-5' axis multiplier, which is taller at journal size.
+    title_y = top_positions[0].y1 + (0.026 if is_article_mode() else 0.012)
     header_y = title_y + 0.035
     header_height = 0.038
 

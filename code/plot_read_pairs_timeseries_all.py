@@ -18,6 +18,7 @@ from matplotlib.patches import Rectangle
 sys.path.insert(0, str(Path(__file__).parent))
 from plot_config import *
 from plot_config import _state_from_site_name
+import source_data
 
 # Import data loading functions
 from data_loaders import load_all_site_data
@@ -87,7 +88,9 @@ def plot_read_pairs_timeseries_all(site_data, save_path=None):
         ncols,
         figure=fig,
         height_ratios=[header_height/row_height] + [1]*nrows_mu + [header_height/row_height] + [1]*nrows_sb,
-        hspace=0.35,
+        # At journal size the type is larger relative to the panels, so
+        # rows need more room between an axis and the title below it.
+        hspace=0.55 if is_article_mode() else 0.35,
         wspace=0.15,
         left=0.08,
         right=0.98,
@@ -113,6 +116,21 @@ def plot_read_pairs_timeseries_all(site_data, save_path=None):
     # Filter data by sequencing lab for each section
     mu_data = site_data[site_data['sequencing_lab'] == 'MU']
     sb_data = site_data[site_data['sequencing_lab'] == 'SB']
+
+    _order = {(lab, s): i + 1 for i, (lab, s) in enumerate(
+        [('MU', s) for s in mu_sites] + [('SB', s) for s in sb_sites])}
+    _rows = site_data.copy()
+    _rows['panel_order'] = [
+        _order.get(k) for k in zip(_rows['sequencing_lab'], _rows['site_name'])]
+    source_data.record(
+        'ED1',
+        _rows.dropna(subset=['panel_order']).sort_values(['panel_order', 'date'])[
+            ['panel_order', 'sequencing_lab', 'site_name', 'date', 'sra_accession',
+             'total_read_pairs']],
+        description=('Read pairs per library over time: one bar per sample, one panel '
+                     'per site and sequencing laboratory (panel_order runs left to right, '
+                     'top to bottom; MU-sequenced panels first). Bars are drawn in '
+                     'billions of read pairs; total_read_pairs is the raw count.'))
 
     # Plot MU sites (no date labels - they go on SB section only)
     _plot_sites_on_axes(axes_mu, mu_sites, mu_data, date_min, date_max, date_range_days,

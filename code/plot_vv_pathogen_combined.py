@@ -19,6 +19,7 @@ from matplotlib.lines import Line2D
 sys.path.insert(0, str(Path(__file__).parent))
 from plot_config import *
 from plot_config import _state_from_site_name
+import source_data
 
 # Import data loading functions
 from data_loaders import (
@@ -113,7 +114,9 @@ def add_seasonal_shading(ax, date_min, date_max, alpha=0.3):
 def plot_pathogen_panel_on_axis(ax, mj_data, taxid, label, locations, highlight_sites,
                                  log_scale=True,
                                  normalize_by_site_median=False,
-                                 value_col=None, linthresh=1e-5):
+                                 value_col=None, linthresh=1e-5, source_sheet=None,
+                                 source_value_name='fold_change_from_site_median',
+                                 source_description=None):
     """
     Plot Tobamovirus-normalized abundance time series for a single pathogen.
 
@@ -180,11 +183,33 @@ def plot_pathogen_panel_on_axis(ax, mj_data, taxid, label, locations, highlight_
             else:
                 gray_items.append((site_name, loc_data))
 
+    def _record(site_name, loc_data, drawn_as, series, dates, values):
+        if source_sheet is None:
+            return
+        lab = (loc_data['sequencing_lab'].iloc[0] if 'sequencing_lab' in loc_data.columns
+               else '')
+        source_data.record(
+            source_sheet,
+            pd.DataFrame({'pathogen': label, 'ncbi_taxid': taxid, 'site_name': site_name,
+                          'sequencing_lab': lab, 'drawn_as': drawn_as, 'series': series,
+                          'date': pd.to_datetime(pd.Series(list(dates))).to_numpy(),
+                          source_value_name: np.asarray(values, dtype=float)}),
+            description=source_description or ('Pathogen dynamics: tobamovirus-normalized abundance (pathogen '
+                         'clade read pairs / tobamovirus read pairs) divided by the site\'s '
+                         'median non-zero value for that pathogen. series = "sample" for '
+                         'the points (highlighted sites only) or "smoothed trend" for the '
+                         'lines (centred five-week moving average on MMWR weeks). drawn_as '
+                         'says whether the series is coloured or a grey "other sites" line. '
+                         'Each panel\'s y axis is cut at the highest highlighted smoothed '
+                         'value / 0.75, so some listed values lie above the visible range.'))
+
     # Plot gray lines first (background)
     for site_name, loc_data in gray_items:
         if len(loc_data) >= 2:
-            smoothed_df = calculate_mmwr_smoothed_trend(loc_data, 'date', 'plot_value')
+            smoothed_df = calculate_mmwr_smoothed_trend(loc_data, 'date', 'plot_value', kernel=MGS_KERNEL)
             if not smoothed_df.empty:
+                _record(site_name, loc_data, 'grey (other sites)', 'smoothed trend',
+                        smoothed_df['date'], smoothed_df['smoothed_values'])
                 ax.plot(smoothed_df['date'], smoothed_df['smoothed_values'],
                        color='#CCCCCC', linewidth=LINE_WIDTH,
                        alpha=0.6, zorder=1)
@@ -196,10 +221,14 @@ def plot_pathogen_panel_on_axis(ax, mj_data, taxid, label, locations, highlight_
         ax.scatter(loc_data['date'], loc_data['plot_value'],
                   color=color, s=SCATTER_SIZE_SMALL * 2.5,
                   alpha=0.4, zorder=2, edgecolors='none')
+        _record(site_name, loc_data, 'highlighted', 'sample',
+                loc_data['date'], loc_data['plot_value'])
 
         if len(loc_data) >= 2:
-            smoothed_df = calculate_mmwr_smoothed_trend(loc_data, 'date', 'plot_value')
+            smoothed_df = calculate_mmwr_smoothed_trend(loc_data, 'date', 'plot_value', kernel=MGS_KERNEL)
             if not smoothed_df.empty:
+                _record(site_name, loc_data, 'highlighted', 'smoothed trend',
+                        smoothed_df['date'], smoothed_df['smoothed_values'])
                 ax.plot(smoothed_df['date'], smoothed_df['smoothed_values'],
                        color=color, linewidth=LINE_WIDTH * 1.5,
                        alpha=LINE_ALPHA, label=site_name, zorder=3)
@@ -241,7 +270,8 @@ def aggregate_vv_family_composition_for_site(merged_data, site_name, top_familie
     return proportions
 
 
-def _plot_bars_on_axis(ax, locations, df, location_stats, title, top_families=None):
+def _plot_bars_on_axis(ax, locations, df, location_stats, title, top_families=None,
+                       block=None):
     """
     Plot horizontal stacked bars on a single axis.
     """
@@ -257,6 +287,19 @@ def _plot_bars_on_axis(ax, locations, df, location_stats, title, top_families=No
         if comp is None:
             comp = {fam: 0 for fam in families_with_other}
         compositions.append(comp)
+
+    source_data.record(
+        'Fig4a',
+        pd.DataFrame([
+            {'panel_block': block, 'row_order': i + 1, 'site_name': site,
+             'virus_family': family, 'stack_order': j + 1,
+             'relative_abundance': comp.get(family, 0)}
+            for i, (site, comp) in enumerate(zip(locations, compositions))
+            for j, family in enumerate(families_with_other)]),
+        description=('Vertebrate-infecting virus (VV) family composition per site and '
+                     'sequencing laboratory: share of VV read pairs assigned to each of '
+                     'the nine most abundant families and to all others, pooled over the '
+                     'site\'s samples. stack_order runs left to right.'))
 
     y_positions = range(len(locations))
     left = np.zeros(len(locations))
@@ -287,13 +330,26 @@ def _plot_bars_on_axis(ax, locations, df, location_stats, title, top_families=No
                 current_state = state
 
 
-def _plot_boxplot_panel(ax, locations, vv_fractions, show_xlabel=True):
+def _plot_boxplot_panel(ax, locations, vv_fractions, show_xlabel=True, block=None):
     """
     Plot horizontal boxplots showing VV fraction distribution.
     """
     df = vv_fractions.copy()
     if 'state' not in df.columns:
         df['state'] = df['site_name'].apply(_state_from_site_name)
+
+    _rows = df[df['site_name'].isin(locations)].copy()
+    _rows['row_order'] = _rows['site_name'].map({s: i + 1 for i, s in enumerate(locations)})
+    _rows['panel_block'] = block
+    source_data.record(
+        'Fig4b',
+        _rows.sort_values('row_order')[
+            ['panel_block', 'row_order', 'site_name', 'sequencing_lab', 'sra_accession',
+             'total_vv_reads', 'total_read_pairs', 'vv_fraction']].rename(
+                 columns={'total_vv_reads': 'vv_read_pairs'}),
+        description=('VV fraction per sample (VV read pairs / total read pairs): the '
+                     'points, on a log axis. Boxes show the median and interquartile range '
+                     'per site and laboratory, whiskers 1.5 x IQR.'))
 
     data_to_plot = []
     positions = []
@@ -521,9 +577,9 @@ def plot_vv_pathogen_combined(save_path=None, log_scale=False,
     sb_vv = df_vv[df_vv['sequencing_lab'] == 'SB']
 
     _plot_bars_on_axis(ax_bars_mu, mu_locations, mu_vv, site_labs, 'VV Family Composition',
-                       top_families)
+                       top_families, block='MU-sequenced')
     _plot_bars_on_axis(ax_bars_sb, sb_locations, sb_vv, site_labs, 'VV Family Composition',
-                       top_families)
+                       top_families, block='SB-sequenced')
 
     vv_fractions = calculate_vv_fraction_per_library(vv_data, virus_data)
     # Add sequencing_lab to vv_fractions for filtering
@@ -534,8 +590,10 @@ def plot_vv_pathogen_combined(save_path=None, log_scale=False,
     mu_vv_frac = vv_fractions[vv_fractions['sequencing_lab'] == 'MU']
     sb_vv_frac = vv_fractions[vv_fractions['sequencing_lab'] == 'SB']
 
-    _plot_boxplot_panel(ax_boxplot_mu, mu_locations, mu_vv_frac, show_xlabel=False)
-    _plot_boxplot_panel(ax_boxplot_sb, sb_locations, sb_vv_frac, show_xlabel=True)
+    _plot_boxplot_panel(ax_boxplot_mu, mu_locations, mu_vv_frac, show_xlabel=False,
+                        block='MU-sequenced')
+    _plot_boxplot_panel(ax_boxplot_sb, sb_locations, sb_vv_frac, show_xlabel=True,
+                        block='SB-sequenced')
 
     for ax in [ax_boxplot_mu, ax_boxplot_sb]:
         ax.tick_params(axis='x', labelsize=FONT_MS + 2)
@@ -545,6 +603,10 @@ def plot_vv_pathogen_combined(save_path=None, log_scale=False,
         ax.set_xlim(0, 1)
         ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda x, p: '0' if x == 0 else '1' if x == 1 else f'{x:.1f}'))
         ax.tick_params(axis='both', labelsize=FONT_MS + 2)
+        if is_article_mode():
+            # 29 site rows share about 85 mm at journal size; one type step
+            # down (6 pt after conversion) keeps neighbouring names apart.
+            ax.tick_params(axis='y', labelsize=FONT_SIZE_BASE)
         ax.spines['top'].set_visible(False)
         ax.spines['right'].set_visible(False)
 
@@ -632,7 +694,8 @@ def plot_vv_pathogen_combined(save_path=None, log_scale=False,
         plot_pathogen_panel_on_axis(
             ax, df_pathogen, taxid, label, pathogen_locations, highlight_sites,
             log_scale=log_scale,
-            normalize_by_site_median=normalize_by_site_median
+            normalize_by_site_median=normalize_by_site_median,
+            source_sheet='Fig4c',
         )
 
     # Set ylim for pathogen panels
@@ -658,7 +721,7 @@ def plot_vv_pathogen_combined(save_path=None, log_scale=False,
                             if is_highlighted:
                                 y_values_for_ylim.extend(lab_data['ra_clade_tobamovirus_norm'].tolist())
                             elif len(lab_data) >= 2:
-                                smoothed_df = calculate_mmwr_smoothed_trend(lab_data, 'date', 'ra_clade_tobamovirus_norm')
+                                smoothed_df = calculate_mmwr_smoothed_trend(lab_data, 'date', 'ra_clade_tobamovirus_norm', kernel=MGS_KERNEL)
                                 if not smoothed_df.empty:
                                     y_values_for_ylim.extend(smoothed_df['smoothed_values'].tolist())
                     else:
@@ -668,7 +731,7 @@ def plot_vv_pathogen_combined(save_path=None, log_scale=False,
                         if site_name in highlight_sites:
                             y_values_for_ylim.extend(loc_data['ra_clade_tobamovirus_norm'].tolist())
                         elif len(loc_data) >= 2:
-                            smoothed_df = calculate_mmwr_smoothed_trend(loc_data, 'date', 'ra_clade_tobamovirus_norm')
+                            smoothed_df = calculate_mmwr_smoothed_trend(loc_data, 'date', 'ra_clade_tobamovirus_norm', kernel=MGS_KERNEL)
                             if not smoothed_df.empty:
                                 y_values_for_ylim.extend(smoothed_df['smoothed_values'].tolist())
                 if y_values_for_ylim:
@@ -711,7 +774,7 @@ def plot_vv_pathogen_combined(save_path=None, log_scale=False,
                 if len(loc_data) == 0 or loc_data['plot_value'].isna().all():
                     continue
                 if len(loc_data) >= 2:
-                    smoothed_df = calculate_mmwr_smoothed_trend(loc_data, 'date', 'plot_value')
+                    smoothed_df = calculate_mmwr_smoothed_trend(loc_data, 'date', 'plot_value', kernel=MGS_KERNEL)
                     if not smoothed_df.empty:
                         peak = smoothed_df['smoothed_values'].max()
                         if peak > highlight_smoothed_max:

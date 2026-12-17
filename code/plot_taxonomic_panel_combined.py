@@ -7,7 +7,7 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.gridspec import GridSpec
-from matplotlib.patches import Rectangle, ConnectionPatch
+from matplotlib.patches import Rectangle, Polygon
 from matplotlib.lines import Line2D
 
 # Import plotting config
@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 _FIGURES_DIR = Path(__file__).resolve().parent.parent / "figures"
 from plot_config import *
+import source_data
 from plot_config import get_virus_host_colors, _state_from_site_name, MULTI_LAB_SITES, filter_timeseries_data
 
 # Import data loading and aggregation functions
@@ -59,7 +60,26 @@ def _get_sequencing_lab_column(df):
     return df
 
 
-def _plot_rrna_lines_on_axis(ax, locations, df, highlight_sites=None):
+_TAX_LABELS = {'virus': 'Viruses', 'eukaryota': 'Eukaryota', 'bacteria': 'Bacteria', 'archaea': 'Archaea', 'unclassified': 'Unclassified', 'ribosomal': 'Ribosomal'}
+
+
+def _record_line_panel(block, measure, site_name, drawn_as, series, dates, values):
+    """Source Data for one drawn series in panel e."""
+    source_data.record(
+        'Fig3e',
+        pd.DataFrame({'measure': measure, 'panel_block': block, 'site_name': site_name,
+                      'drawn_as': drawn_as, 'series': series,
+                      'date': pd.to_datetime(pd.Series(list(dates))).to_numpy(),
+                      'value': np.asarray(values, dtype=float)}),
+        description=('rRNA fraction (of QC-passed reads) and tobamovirus fraction (of all '
+                     'read pairs) over time. series = "sample" for the per-sample points '
+                     '(highlighted sites only) or "smoothed trend" for the lines (centred '
+                     'five-week moving average on MMWR weeks). drawn_as says whether the '
+                     'site is drawn in colour or as a grey "other sites" line. Boston DITP '
+                     'North appears in both blocks, once per laboratory.'))
+
+
+def _plot_rrna_lines_on_axis(ax, locations, df, highlight_sites=None, block=None):
     """Plot rRNA fraction lines on a single axis."""
     if highlight_sites is None:
         highlight_sites = []
@@ -68,11 +88,14 @@ def _plot_rrna_lines_on_axis(ax, locations, df, highlight_sites=None):
         if site_name not in highlight_sites:
             loc_data = df[df['site_name'] == site_name].sort_values('date').reset_index(drop=True)
             if len(loc_data) >= 2:
-                smoothed = calculate_mmwr_smoothed_trend(loc_data, 'date', 'rrna_fraction')
+                smoothed = calculate_mmwr_smoothed_trend(loc_data, 'date', 'rrna_fraction', kernel=MGS_KERNEL)
                 if not smoothed.empty:
                     ax.plot(smoothed['date'], smoothed['smoothed_values'],
                            color='#CCCCCC', linewidth=LINE_WIDTH,
                            alpha=0.6, zorder=1)
+                    _record_line_panel(block, 'rRNA fraction', site_name, 'grey (other sites)',
+                                       'smoothed trend', smoothed['date'],
+                                       smoothed['smoothed_values'])
 
     for site_name in locations:
         if site_name in highlight_sites:
@@ -82,19 +105,24 @@ def _plot_rrna_lines_on_axis(ax, locations, df, highlight_sites=None):
                 ax.scatter(loc_data['date'], loc_data['rrna_fraction'],
                           color=color, s=SCATTER_SIZE_SMALL * 2.5,
                           alpha=0.4, zorder=2, edgecolors='none')
+                _record_line_panel(block, 'rRNA fraction', site_name, 'highlighted',
+                                   'sample', loc_data['date'], loc_data['rrna_fraction'])
                 if len(loc_data) >= 2:
-                    smoothed = calculate_mmwr_smoothed_trend(loc_data, 'date', 'rrna_fraction')
+                    smoothed = calculate_mmwr_smoothed_trend(loc_data, 'date', 'rrna_fraction', kernel=MGS_KERNEL)
                     if not smoothed.empty:
                         ax.plot(smoothed['date'], smoothed['smoothed_values'],
                                color=color, linewidth=LINE_WIDTH * 1.5,
                                alpha=LINE_ALPHA, label=site_name, zorder=3)
+                        _record_line_panel(block, 'rRNA fraction', site_name, 'highlighted',
+                                           'smoothed trend', smoothed['date'],
+                                           smoothed['smoothed_values'])
                 else:
                     ax.plot(loc_data['date'], loc_data['rrna_fraction'],
                            color=color, linewidth=LINE_WIDTH * 1.5,
                            alpha=LINE_ALPHA, label=site_name, zorder=3)
 
 
-def _plot_tobamovirus_lines_on_axis(ax, locations, df, highlight_sites=None):
+def _plot_tobamovirus_lines_on_axis(ax, locations, df, highlight_sites=None, block=None):
     """Plot Tobamovirus fraction lines on a single axis."""
     if highlight_sites is None:
         highlight_sites = []
@@ -103,11 +131,14 @@ def _plot_tobamovirus_lines_on_axis(ax, locations, df, highlight_sites=None):
         if site_name not in highlight_sites:
             loc_data = df[df['site_name'] == site_name].sort_values('date').reset_index(drop=True)
             if len(loc_data) >= 2:
-                smoothed = calculate_mmwr_smoothed_trend(loc_data, 'date', 'tobamovirus_fraction')
+                smoothed = calculate_mmwr_smoothed_trend(loc_data, 'date', 'tobamovirus_fraction', kernel=MGS_KERNEL)
                 if not smoothed.empty:
                     ax.plot(smoothed['date'], smoothed['smoothed_values'],
                            color='#CCCCCC', linewidth=LINE_WIDTH,
                            alpha=0.6, zorder=1)
+                    _record_line_panel(block, 'tobamovirus fraction', site_name,
+                                       'grey (other sites)', 'smoothed trend',
+                                       smoothed['date'], smoothed['smoothed_values'])
 
     for site_name in locations:
         if site_name in highlight_sites:
@@ -117,19 +148,24 @@ def _plot_tobamovirus_lines_on_axis(ax, locations, df, highlight_sites=None):
                 ax.scatter(loc_data['date'], loc_data['tobamovirus_fraction'],
                           color=color, s=SCATTER_SIZE_SMALL * 2.5,
                           alpha=0.4, zorder=2, edgecolors='none')
+                _record_line_panel(block, 'tobamovirus fraction', site_name, 'highlighted',
+                                   'sample', loc_data['date'], loc_data['tobamovirus_fraction'])
                 if len(loc_data) >= 2:
-                    smoothed = calculate_mmwr_smoothed_trend(loc_data, 'date', 'tobamovirus_fraction')
+                    smoothed = calculate_mmwr_smoothed_trend(loc_data, 'date', 'tobamovirus_fraction', kernel=MGS_KERNEL)
                     if not smoothed.empty:
                         ax.plot(smoothed['date'], smoothed['smoothed_values'],
                                color=color, linewidth=LINE_WIDTH * 1.5,
                                alpha=LINE_ALPHA, zorder=3)
+                        _record_line_panel(block, 'tobamovirus fraction', site_name,
+                                           'highlighted', 'smoothed trend',
+                                           smoothed['date'], smoothed['smoothed_values'])
                 else:
                     ax.plot(loc_data['date'], loc_data['tobamovirus_fraction'],
                            color=color, linewidth=LINE_WIDTH * 1.5,
                            alpha=LINE_ALPHA, zorder=3)
 
 
-def _plot_bars_on_axis(ax, locations, df, location_stats, title):
+def _plot_bars_on_axis(ax, locations, df, location_stats, title, block=None):
     """Plot horizontal stacked bars on a single axis.
 
     Args:
@@ -150,6 +186,18 @@ def _plot_bars_on_axis(ax, locations, df, location_stats, title):
         else:
             comp = comp['proportions']
         compositions.append(comp)
+
+    source_data.record(
+        'Fig3b',
+        pd.DataFrame([
+            {'panel_block': block, 'row_order': i + 1, 'site_name': site,
+             'category': _TAX_LABELS[cat], 'stack_order': j + 1,
+             'relative_abundance': comp[cat]}
+            for i, (site, comp) in enumerate(zip(locations, compositions))
+            for j, cat in enumerate(categories)]),
+        description=('Taxonomic composition per site and sequencing laboratory: share of '
+                     'reads in each category, pooled over the site\'s samples weighted by '
+                     'read count. stack_order runs left to right.'))
 
     y_positions = range(len(locations))
     left = np.zeros(len(locations))
@@ -179,7 +227,7 @@ def _plot_bars_on_axis(ax, locations, df, location_stats, title):
                 current_state = state
 
 
-def _plot_rrna_boxplot_on_axis(ax, locations, kraken_data, show_xlabel=True):
+def _plot_rrna_boxplot_on_axis(ax, locations, kraken_data, show_xlabel=True, block=None):
     """Plot horizontal rRNA fraction boxplots on a single axis.
 
     Args:
@@ -204,6 +252,19 @@ def _plot_rrna_boxplot_on_axis(ax, locations, kraken_data, show_xlabel=True):
     for site_name in locations:
         vals = df[df['site_name'] == site_name]['rrna_fraction'].values
         site_values[site_name] = vals[np.isfinite(vals)]
+        _site_rows = df[df['site_name'] == site_name]
+        _site_rows = _site_rows[np.isfinite(_site_rows['rrna_fraction'].to_numpy(float))]
+        source_data.record(
+            'Fig3d',
+            _site_rows.assign(panel_block=block,
+                              row_order=locations.index(site_name) + 1)[
+                ['panel_block', 'row_order', 'site_name', 'sequencing_lab',
+                 'sra_accession', 'rrna_fraction']],
+            description=('rRNA fraction per sample (ribosomal reads as a fraction of '
+                         'QC-passed reads in the taxonomic profiling subsample): the points. '
+                         'Boxes show the median and interquartile range per site and '
+                         'laboratory, whiskers 1.5 x IQR. Non-finite values, if any, are '
+                         'dropped before plotting and are absent here.'))
 
     for idx, site_name in enumerate(locations):
         loc_data = site_values[site_name]
@@ -359,23 +420,38 @@ def plot_panel_a(ax_tax, ax_virus, fig, kraken_data, virus_host_data, virus_data
     ax_virus.spines['bottom'].set_visible(False)
     ax_virus.spines['left'].set_visible(False)
 
-    # Draw connecting lines
-    left_bar_right_x = bar_width / 2
-    right_bar_left_x = -bar_width / 2
+    # Light grey wedge from the viral slice to the full viral-reads bar,
+    # matching the composition panel in the normalization paper. Axes
+    # positions are fixed by the GridSpec, so figure fractions stay valid
+    # when the figure is rescaled.
+    to_fig = fig.transFigure.inverted()
 
-    con_top = ConnectionPatch(
-        xyA=(left_bar_right_x, virus_top), coordsA=ax_tax.transData,
-        xyB=(right_bar_left_x, 1.0), coordsB=ax_virus.transData,
-        color='black', linewidth=1.0, linestyle='-', alpha=0.7
-    )
-    fig.add_artist(con_top)
+    def fig_xy(ax, x, y):
+        return to_fig.transform(ax.transData.transform((x, y)))
 
-    con_bottom = ConnectionPatch(
-        xyA=(left_bar_right_x, virus_bottom), coordsA=ax_tax.transData,
-        xyB=(right_bar_left_x, 0.0), coordsB=ax_virus.transData,
-        color='black', linewidth=1.0, linestyle='-', alpha=0.7
+    wedge = Polygon(
+        [fig_xy(ax_tax, bar_width / 2, virus_bottom),
+         fig_xy(ax_virus, -bar_width / 2, 0.0),
+         fig_xy(ax_virus, -bar_width / 2, 1.0),
+         fig_xy(ax_tax, bar_width / 2, virus_top)],
+        closed=True, transform=fig.transFigure,
+        facecolor='#ececec', edgecolor='none', linewidth=0, zorder=1,
     )
-    fig.add_artist(con_bottom)
+    fig.add_artist(wedge)
+
+    source_data.record(
+        'Fig3a',
+        pd.DataFrame(
+            [{'bar': 'All reads', 'category': tax_labels[cat], 'stack_order': i + 1,
+              'relative_abundance': tax_result['proportions'][cat]}
+             for i, cat in enumerate(tax_categories)]
+            + [{'bar': 'Viral reads (by host)', 'category': virus_labels[cat],
+                'stack_order': i + 1,
+                'relative_abundance': virus_result['proportions'][cat]}
+               for i, cat in enumerate(virus_categories)]),
+        description=('Composition pooled over all samples. "All reads": share of reads per '
+                     'taxonomic category. "Viral reads (by host)": share of viral reads '
+                     'per host category. stack_order runs bottom to top.'))
 
     handles_tax, labels_tax = ax_tax.get_legend_handles_labels()
     handles_virus, labels_virus = ax_virus.get_legend_handles_labels()
@@ -440,6 +516,19 @@ def plot_panel_c(axes, kraken_data, sites=None):
             bar_width = median_interval * 0.8
         else:
             bar_width = 5
+
+        _keep = ['site_name', 'sequencing_lab', 'sra_accession', 'date']
+        _long = loc_data[_keep + [fraction_cols[c] for c in categories]].rename(
+            columns={fraction_cols[c]: _TAX_LABELS[c] for c in categories}).melt(
+                id_vars=_keep, var_name='category', value_name='relative_abundance')
+        _long.insert(0, 'row_order', idx + 1)
+        source_data.record(
+            'Fig3c', _long.rename(columns={'date': 'collection_date'}),
+            description=('Taxonomic composition of each sample over time at five sites '
+                         '(one stacked bar per sample; Boston DITP North shows University '
+                         'of Missouri-sequenced samples only). Categories stack bottom to '
+                         'top in the order Viruses, Eukaryota, Bacteria, Archaea, '
+                         'Unclassified, Ribosomal.'))
 
         bottom = np.zeros(len(dates))
         for cat in categories:
@@ -513,8 +602,10 @@ def plot_panels_b_d(ax_bars_mu, ax_bars_sb, ax_box_mu, ax_box_sb,
     mu_df = df[df['sequencing_lab'] == 'MU']
     sb_df = df[df['sequencing_lab'] != 'MU']
 
-    _plot_bars_on_axis(ax_bars_mu, mu_locations, mu_df, site_labs, None)
-    _plot_bars_on_axis(ax_bars_sb, sb_locations, sb_df, site_labs, None)
+    _plot_bars_on_axis(ax_bars_mu, mu_locations, mu_df, site_labs, None,
+                       block='MU-sequenced')
+    _plot_bars_on_axis(ax_bars_sb, sb_locations, sb_df, site_labs, None,
+                       block='SB-sequenced')
 
     # Add sequencing_lab to kraken_data for boxplot
     kraken_with_lab = _get_sequencing_lab_column(kraken_data.copy())
@@ -523,8 +614,10 @@ def plot_panels_b_d(ax_bars_mu, ax_bars_sb, ax_box_mu, ax_box_sb,
         kraken_with_lab['rrna_fraction'] = kraken_with_lab['rrna_fraction'] / (1 - kraken_with_lab['fraction_qc_filtered'])
     mu_kraken = kraken_with_lab[kraken_with_lab['sequencing_lab'] == 'MU']
     sb_kraken = kraken_with_lab[kraken_with_lab['sequencing_lab'] != 'MU']
-    _plot_rrna_boxplot_on_axis(ax_box_mu, mu_locations, mu_kraken, show_xlabel=False)
-    _plot_rrna_boxplot_on_axis(ax_box_sb, sb_locations, sb_kraken, show_xlabel=True)
+    _plot_rrna_boxplot_on_axis(ax_box_mu, mu_locations, mu_kraken, show_xlabel=False,
+                               block='MU-sequenced')
+    _plot_rrna_boxplot_on_axis(ax_box_sb, sb_locations, sb_kraken, show_xlabel=True,
+                               block='SB-sequenced')
 
     for ax in [ax_bars_mu, ax_bars_sb]:
         ax.set_xlim(0, 1)
@@ -610,12 +703,16 @@ def plot_panel_e(ax_rrna_mu, ax_rrna_sb, ax_tobamovirus_mu, ax_tobamovirus_sb, f
     sb_highlight = [s for s in highlight_sites if s not in MULTI_LAB_SITES]
 
     # Plot rRNA
-    _plot_rrna_lines_on_axis(ax_rrna_mu, mu_locations, mu_ts, highlight_sites)
-    _plot_rrna_lines_on_axis(ax_rrna_sb, sb_locations, sb_ts, sb_highlight)
+    _plot_rrna_lines_on_axis(ax_rrna_mu, mu_locations, mu_ts, highlight_sites,
+                             block='MU-sequenced')
+    _plot_rrna_lines_on_axis(ax_rrna_sb, sb_locations, sb_ts, sb_highlight,
+                             block='SB-sequenced')
 
     # Plot Tobamovirus
-    _plot_tobamovirus_lines_on_axis(ax_tobamovirus_mu, mu_locations, mu_ts, highlight_sites)
-    _plot_tobamovirus_lines_on_axis(ax_tobamovirus_sb, sb_locations, sb_ts, sb_highlight)
+    _plot_tobamovirus_lines_on_axis(ax_tobamovirus_mu, mu_locations, mu_ts, highlight_sites,
+                                    block='MU-sequenced')
+    _plot_tobamovirus_lines_on_axis(ax_tobamovirus_sb, sb_locations, sb_ts, sb_highlight,
+                                    block='SB-sequenced')
 
     # Format rRNA axes
     ax_rrna_mu.set_ylabel('rRNA fraction', fontsize=LABEL_FONT)

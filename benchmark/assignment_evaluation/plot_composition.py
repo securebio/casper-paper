@@ -10,6 +10,7 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib.patches import Rectangle
 
 # Mirrors ../code/plot_config.py: FONT_SANS_SERIF, FONT_SIZE_BASE, FONT_SIZE_SMALL, DPI.
 FONT_SANS_SERIF = ["Arial", "DejaVu Sans", "Liberation Sans", "sans-serif"]
@@ -179,18 +180,33 @@ def draw_positive(
     return handles
 
 
-def build_figure(resolution: pd.DataFrame) -> plt.Figure:
-    """Two stacked bars, one per positive arm, with a single legend beneath."""
+def build_figure(resolution: pd.DataFrame, layout: str = "portrait") -> plt.Figure:
+    """Two stacked bars, one per positive arm, with a single legend.
+
+    ``layout="portrait"`` (default) puts the legend beneath the bars. ``"wide"`` is for the
+    journal's full-width page: the same bars on the left half of a short canvas with the
+    legend beside them, so two bars are not stretched across 180 mm.
+    """
     init_style()
     pct = percentages(resolution)
-    figure, ax = plt.subplots(figsize=(7.2, 6.0))
+    if layout not in ("portrait", "wide"):
+        raise ValueError(f"unknown layout {layout!r}")
+    wide = layout == "wide"
+    figure, ax = plt.subplots(figsize=(7.2, 3.3) if wide else (7.2, 6.0))
+    if wide:
+        ax.set_position([0.08, 0.10, 0.40, 0.86])
+        # An unpainted frame over the whole canvas, so the figure's extent is the canvas
+        # and does not depend on how far the legend text happens to reach.
+        figure.patches.append(Rectangle(
+            (0, 0), 1, 1, transform=figure.transFigure, facecolor="none", edgecolor="none"))
     present = [
         c for c in POSITIVE_ORDER if any(pct[p].get(c, 0.0) > 0 for p in POSITIVE_PANELS)
     ]
     handles = draw_positive(ax, pct, present)
     legend = figure.legend(
         handles, [POSITIVE_LABEL[c] for c in present],
-        title="Read outcome", loc="upper left", bbox_to_anchor=(0.11, 0.04),
+        title="Read outcome", loc="upper left",
+        bbox_to_anchor=(0.53, 0.96) if wide else (0.11, 0.04),
         handlelength=1.1, alignment="left", borderaxespad=0.0,
     )
     legend.get_title().set_fontsize(FONT_SIZE_SMALL)
@@ -223,10 +239,11 @@ def print_benchmark_statistics(resolution: pd.DataFrame | None = None) -> None:
 
 def plot_pipeline_benchmark(
     resolution: pd.DataFrame | None = None, save_path: Path | str | None = None,
+    layout: str = "portrait",
 ) -> plt.Figure:
     """Draw the figure, writing it to ``save_path`` when one is given."""
     resolution = load_resolution() if resolution is None else resolution
-    figure = build_figure(resolution)
+    figure = build_figure(resolution, layout=layout)
     if save_path:
         save_path = Path(save_path)
         save_path.parent.mkdir(parents=True, exist_ok=True)

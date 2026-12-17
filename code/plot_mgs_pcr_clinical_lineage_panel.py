@@ -21,6 +21,7 @@ REPO_ROOT = CODE_DIR.parent
 sys.path.insert(0, str(CODE_DIR))
 from plot_config import *
 from plot_config import _state_from_site_name
+import source_data
 
 # Import data loading functions from centralized module
 from data_loaders import (
@@ -96,7 +97,7 @@ def format_r_with_stars(r, p):
         Formatted string like "R = 0.85***" for p < 0.001
     """
     if np.isnan(r) or np.isnan(p):
-        return 'R = nan'
+        return 'R undefined'
 
     r_str = f'R = {r:.2f}'
     if p < 0.001:
@@ -238,6 +239,25 @@ def _build_site_info_dict(matches):
             'state': state,
         }
     return site_info_dict
+
+
+def keep_exact_ticks(ax):
+    """At journal size, keep only the y ticks the '%d' labels show exactly.
+
+    The scaled axes print each tick as a whole-number multiple of the power
+    of ten above the panel, so a tick at 2.5 would be labelled 2. Ticks at
+    whole multiples are kept and the others dropped.
+    """
+    if not is_article_mode():
+        return
+    from matplotlib.ticker import FixedLocator
+    ax.figure.canvas.draw()
+    scale = 10.0 ** getattr(ax.yaxis.get_major_formatter(), 'orderOfMagnitude', 0)
+    lo, hi = sorted(ax.get_ylim())
+    locs = [loc for loc in ax.yaxis.get_majorticklocs() if lo <= loc <= hi]
+    exact = [loc for loc in locs if abs(loc / scale - round(loc / scale)) < 1e-6]
+    if len(exact) >= 2:
+        ax.yaxis.set_major_locator(FixedLocator(exact))
 
 
 def plot_mgs_pcr_clinical_panel(
@@ -496,7 +516,7 @@ def plot_mgs_pcr_clinical_panel(
                     if not site_mgs.empty:
                         site_mgs = site_mgs.sort_values('date')
                         # Smooth on full data to avoid edge effects
-                        mgs_smoothed = calculate_mmwr_smoothed_trend(site_mgs, 'date', mgs_col)
+                        mgs_smoothed = calculate_mmwr_smoothed_trend(site_mgs, 'date', mgs_col, kernel=MGS_KERNEL)
                         if not mgs_smoothed.empty:
                             smoothed_dates = pd.to_datetime(mgs_smoothed['date'])
                             display_min = pd.Timestamp(date_min)
@@ -586,7 +606,7 @@ def plot_mgs_pcr_clinical_panel(
                         color = get_location_color(plot_site)
 
                         # Smooth on full data to avoid edge effects
-                        site_mgs_smoothed = calculate_mmwr_smoothed_trend(site_mgs, 'date', mgs_col)
+                        site_mgs_smoothed = calculate_mmwr_smoothed_trend(site_mgs, 'date', mgs_col, kernel=MGS_KERNEL)
 
                         if not site_mgs_smoothed.empty:
                             # For display: clip to date range and skip first sample dates
@@ -601,6 +621,11 @@ def plot_mgs_pcr_clinical_panel(
                             ]
                             if not mgs_display.empty:
                                 short_label = plot_site.split(',')[0]
+                                _record_pcr_series(
+                                    f'Fig5{panel_letters[0]}', pathogen_label, site_name,
+                                    plot_site, 'Wastewater sequencing (left axis)',
+                                    mgs_display, 'pathogen / tobamovirus read pairs',
+                                    source_data.SOURCES['casper'])
                                 ax1.plot(mgs_display['date'], mgs_display['smoothed_values'],
                                         color=color, linewidth=LINE_WIDTH * 1.5,
                                         alpha=LINE_ALPHA, label=short_label, zorder=4)
@@ -643,6 +668,16 @@ def plot_mgs_pcr_clinical_panel(
                                 (nwss_smoothed_dates <= pd.Timestamp(nwss_filter_max))
                             ]
                             if not nwss_display.empty:
+                                _provider = ', '.join(sorted(site_nwss['source'].astype(str).unique()))
+                                _units = ', '.join(sorted(
+                                    site_nwss['pcr_target_units'].dropna().astype(str).unique()))
+                                _record_pcr_series(
+                                    f'Fig5{panel_letters[0]}', pathogen_label, site_name,
+                                    site_name, 'Wastewater PCR (right axis)',
+                                    nwss_display, _units,
+                                    'CDC NWSS, data provider "wws" = WastewaterSCAN '
+                                    '(CC BY-NC 4.0)' if 'wws' in _provider else
+                                    f'CDC NWSS, data provider "{_provider}" (CC BY 4.0)')
                                 ax2.plot(nwss_display['date'], nwss_display['smoothed_values'],
                                         color=nwss_color, linewidth=LINE_WIDTH * 1.5,
                                         linestyle='--', alpha=LINE_ALPHA,
@@ -792,12 +827,14 @@ def plot_mgs_pcr_clinical_panel(
             ax1.yaxis.set_major_formatter(formatter1)
             ax1.yaxis.get_offset_text().set_fontsize(TICK_FONT)
             remove_duplicate_int_ticks(ax1, 'y')
+            keep_exact_ticks(ax1)
 
             ax2.yaxis.set_major_locator(MaxNLocator(nbins=3, prune='both'))
             formatter2 = CleanScalarFormatter(useMathText=False)
             ax2.yaxis.set_major_formatter(formatter2)
             ax2.yaxis.get_offset_text().set_fontsize(TICK_FONT)
             remove_duplicate_int_ticks(ax2, 'y')
+            keep_exact_ticks(ax2)
 
     # Plot clinical column
     if has_clinical:
@@ -856,7 +893,7 @@ def plot_mgs_pcr_clinical_panel(
                         color = get_location_color(site_name)
 
                         # Smooth on full data to avoid edge effects
-                        mgs_smoothed = calculate_mmwr_smoothed_trend(site_mgs, 'date', mgs_col)
+                        mgs_smoothed = calculate_mmwr_smoothed_trend(site_mgs, 'date', mgs_col, kernel=MGS_KERNEL)
 
                         if not mgs_smoothed.empty:
                             # For display: clip to date range, skip first sample, clip to clinical range
@@ -881,6 +918,12 @@ def plot_mgs_pcr_clinical_panel(
 
                             short_label = site_name.split(',')[0]
                             if not mgs_smoothed_display.empty:
+                                _record_pcr_series(
+                                    f'Fig5{panel_letters[1]}',
+                                    NWSS_PATHOGEN_MAP[pathogen_key]['label'], 'Boston, MA',
+                                    site_name, 'Wastewater sequencing (left axis)',
+                                    mgs_smoothed_display, 'pathogen / tobamovirus read pairs',
+                                    source_data.SOURCES['casper'])
                                 ax1.plot(mgs_smoothed_display['date'],
                                         mgs_smoothed_display['smoothed_values'],
                                         color=color, linewidth=LINE_WIDTH * 1.5,
@@ -911,6 +954,12 @@ def plot_mgs_pcr_clinical_panel(
                         (smoothed_dates <= pd.Timestamp(clinical_filter_max))
                     ]
                     if clinical_smoothed_display is not None and not clinical_smoothed_display.empty:
+                        _record_pcr_series(
+                            f'Fig5{panel_letters[1]}',
+                            NWSS_PATHOGEN_MAP[pathogen_key]['label'], 'Boston, MA',
+                            'Massachusetts General Hospital', 'Clinical testing (right axis)',
+                            clinical_smoothed_display, 'positive tests per week',
+                            source_data.SOURCES['mgh'])
                         ax2.plot(clinical_smoothed_display['date'],
                                 clinical_smoothed_display['smoothed_values'],
                                 color=clinical_color, linewidth=LINE_WIDTH * 1.5,
@@ -1008,6 +1057,7 @@ def plot_mgs_pcr_clinical_panel(
             formatter1 = CleanScalarFormatter2(useMathText=False)
             ax1.yaxis.set_major_formatter(formatter1)
             ax1.yaxis.get_offset_text().set_fontsize(TICK_FONT)
+            keep_exact_ticks(ax1)
 
             def clinical_int_formatter(x, pos):
                 if x == 0:
@@ -1185,10 +1235,48 @@ def plot_mgs_pcr_clinical_panel(
 
     print_correlation_summary(all_correlations, verbose=verbose)
 
+    if all_correlations:
+        _corr = pd.DataFrame(all_correlations)
+        for _letter, _kind in zip(panel_letters, ('NWSS', 'Clinical')):
+            _sub = _corr[_corr['comparison_type'] == _kind]
+            if _sub.empty:
+                continue
+            source_data.record(
+                f'Fig5{_letter}_spearman',
+                _sub[['pathogen', 'mgs_site', 'comparison_source', 'r_value', 'p_value',
+                      'n_points']].rename(columns={
+                          'mgs_site': 'wastewater_sequencing_site',
+                          'comparison_source': 'compared_with',
+                          'r_value': 'spearman_r', 'n_points': 'n_overlapping_weeks'}),
+                description=('Spearman correlations printed in the panels (R, with *** for '
+                             'P < 0.001, ** P < 0.01, * P < 0.05), computed between the two '
+                             'smoothed weekly series over all overlapping MMWR weeks.'))
+
     if save_path and owns_figure:
         save_figure(fig, save_path)
 
     return fig, axes
+
+
+def _record_pcr_series(sheet, pathogen, column, series_site, series, frame, units, source):
+    """Source Data for one smoothed line in the PCR and clinical grids."""
+    source_data.record(
+        sheet,
+        pd.DataFrame({
+            'pathogen': pathogen, 'column': column, 'series': series,
+            'site_or_source': series_site,
+            'week_date': pd.to_datetime(frame['date']).to_numpy(),
+            'mmwr_year': frame['mmwr_year'].to_numpy(),
+            'mmwr_week': frame['mmwr_week'].to_numpy(),
+            'smoothed_value': frame['smoothed_values'].to_numpy(float),
+            'units': units, 'source': source}),
+        description=('Smoothed weekly series as drawn (centred five-week moving average '
+                     'on MMWR weeks), one row per week per line. Wastewater sequencing is '
+                     'on the left axis; the comparator (wastewater PCR concentration, or '
+                     'weekly positive clinical tests) is on the right axis. Boston DITP '
+                     'sequencing series are University of Missouri-sequenced samples.'),
+        source=' | '.join([source_data.SOURCES['casper'], source_data.SOURCES['nwss'],
+                           source_data.SOURCES['mgh']]))
 
 
 # ============================================================================
@@ -1272,7 +1360,7 @@ def generate_clinical_correlation_table(
             # No first-sample skip for correlations — use all data
 
             # Apply MMWR smoothing to MGS data
-            mgs_smoothed = calculate_mmwr_smoothed_trend(site_mgs, 'date', mgs_col)
+            mgs_smoothed = calculate_mmwr_smoothed_trend(site_mgs, 'date', mgs_col, kernel=MGS_KERNEL)
             if mgs_smoothed.empty:
                 continue
 
@@ -1644,6 +1732,9 @@ def coverage_row(ax, months, coverage, xlim, ylabel):
     # Keep every tick mark, but on a thin row label only alternate ones so the text does
     # not overlap. Counting back from the top keeps the highest decade labelled.
     labelled = set(range(len(ticks) - 1, -1, -2)) if len(ticks) > 3 else set(range(len(ticks)))
+    if is_article_mode() and len(ticks) == 3:
+        # The row is about 5 mm tall at journal size: three 6 pt labels touch.
+        labelled = {0, 2}
     ax.set_yticklabels([compact_number(t) if i in labelled else ""
                         for i, t in enumerate(ticks)])
     ax.yaxis.set_minor_locator(mticker.NullLocator())
@@ -1676,7 +1767,10 @@ def mark_missing(ax, months, xlim):
     with mpl.rc_context({"hatch.linewidth": 1.1}):
         ax.bar(x, 0.075, width=24, facecolor="white", edgecolor=MISSING_COLOR,
                hatch="///", linewidth=0.9, zorder=2)
-    ax.text(x.min() + (x.max() - x.min()) / 2, 0.13, "No CaliciNet data available",
+    # At journal size the single line is wider than the stubs it labels.
+    note = ("No CaliciNet\ndata available" if is_article_mode()
+            else "No CaliciNet data available")
+    ax.text(x.min() + (x.max() - x.min()) / 2, 0.13, note,
             ha="center", va="bottom", fontsize=TICK_FONT - 5, color="black", zorder=4)
     ax.set_xlim(*xlim)
 
@@ -1824,6 +1918,31 @@ def draw_lineage_block(fig, block, xlim, top, left, right):
     ax1, axcov, ax2, axleg = (fig.add_subplot(gs[i]) for i in range(4))
     comparison_rows([ax1, ax2], block["frames"], block["order"], block["colors"],
                     block["rows"], xlim)
+    _comparator = (source_data.SOURCES["cdc_variants"] if block["letter"] == "c"
+                   else source_data.SOURCES["calicinet"])
+    for _row_title, _frame, _src in zip(
+            block["rows"], block["frames"],
+            (source_data.SOURCES["casper"], _comparator)):
+        _order = [c for c in dict.fromkeys(block["order"]) if c in set(_frame["category"])]
+        _out = _frame[_frame["category"].isin(_order)][["month", "category", "fraction"]].copy()
+        _out["stack_order"] = _out["category"].map({c: i + 1 for i, c in enumerate(_order)})
+        _out.insert(0, "row", _row_title)
+        _out["source"] = _src
+        source_data.record(
+            f'Fig5{block["letter"]}',
+            _out.sort_values(["month", "stack_order"]),
+            description=(f'{block["title"]} composition by month (stacked bars), for CASPER '
+                         'wastewater sequencing and for the clinical comparator. fraction '
+                         'is the share of that month\'s total; stack_order runs bottom to '
+                         'top. Months with no comparator data have no rows.'),
+            source=source_data.SOURCES["casper"] + " | " + _comparator)
+    source_data.record(
+        f'Fig5{block["letter"]}_coverage',
+        pd.DataFrame({"month": list(block["cov_months"]),
+                      "mean_coverage_depth_x": np.asarray(block["cov_values"], float)}),
+        description=('Coverage row under the CASPER composition bars: mean sequencing '
+                     'depth (aligned bases / reference length) per monthly pool; '
+                     'SARS-CoV-2 against the whole genome, norovirus against the VP1 region.'))
     mark_missing(ax2, block.get("missing"), xlim)
     ax1.set_xticklabels([])
     # The depth row is thin, so its scale is named in a small title above it rather than a
@@ -1847,7 +1966,7 @@ def draw_lineage_block(fig, block, xlim, top, left, right):
     return ax1
 
 
-def build(data_dir=None, output=None):
+def build(data_dir=None, output=None, save=True):
     """Draw the figure. Called directly from the manuscript notebook, so it takes plain
     arguments rather than reading the command line."""
     data_dir = data_dir or REPO_ROOT / "data"
@@ -1865,7 +1984,8 @@ def build(data_dir=None, output=None):
     for block, (left, right) in zip(blocks, BLOCK_COLUMNS):
         draw_lineage_block(fig, block, xlim, top=BLOCK_TOP, left=left, right=right)
 
-    save_figure(fig, output)
+    if save:
+        save_figure(fig, output)
     low = sorted(set(pooled.loc[pooled.breadth_10x < MIN_BREADTH, "month"].astype(str)))
     print(f"  {pooled.month.nunique()} lineage months; {len(low)} below "
           f"{MIN_BREADTH:.0%} breadth: {low}")

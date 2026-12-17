@@ -24,6 +24,29 @@ from data_loaders import (
 
 # Import correlation formatting function
 from plot_mgs_pcr_clinical_lineage_panel import format_r_with_stars
+import source_data
+
+
+def _record_line(seq_lab, pathogen, series, site_or_source, frame, units, source):
+    """Source Data for one smoothed line in panels a and b."""
+    source_data.record(
+        'ED8a' if seq_lab == 'MU' else 'ED8b',
+        pd.DataFrame({
+            'sequencing_lab': seq_lab, 'pathogen': pathogen, 'series': series,
+            'site_or_source': site_or_source,
+            'week_date': pd.to_datetime(frame['date']).to_numpy(),
+            'mmwr_year': frame['mmwr_year'].to_numpy(),
+            'mmwr_week': frame['mmwr_week'].to_numpy(),
+            'smoothed_value': frame['smoothed_values'].to_numpy(float),
+            'units': units, 'source': source}),
+        description=(
+            'Smoothed weekly series as drawn (centred five-week moving average on '
+            'MMWR weeks), one row per week per line. Wastewater sequencing of the two '
+            'Boston Deer Island outfalls is on the left axis (panel a: University of '
+            'Missouri-sequenced samples; panel b: SecureBio-sequenced samples); weekly '
+            'positive clinical tests at Massachusetts General Hospital are on the '
+            'right axis.'),
+        source=' | '.join([source_data.SOURCES['casper'], source_data.SOURCES['mgh']]))
 
 # Import ticker for custom formatting
 from matplotlib.ticker import FuncFormatter, ScalarFormatter
@@ -246,7 +269,7 @@ def plot_mgs_row(
 
                     # Smooth on full data to avoid edge effects
                     mgs_smoothed = calculate_mmwr_smoothed_trend(
-                        site_mgs, 'date', 'ra_clade_tobamovirus_norm'
+                        site_mgs, 'date', 'ra_clade_tobamovirus_norm', kernel=MGS_KERNEL
                     )
 
                     color = get_location_color(site_name)
@@ -266,6 +289,11 @@ def plot_mgs_row(
 
                         site_label = 'DITPN' if 'North' in site_name else 'DITPS'
                         if not mgs_display.empty:
+                            _record_line(
+                                seq_lab, NWSS_PATHOGEN_MAP[pathogen_key]['label'],
+                                'Wastewater sequencing (left axis)', site_name,
+                                mgs_display, 'pathogen / tobamovirus read pairs',
+                                source_data.SOURCES['casper'])
                             ax1.plot(mgs_display['date'], mgs_display['smoothed_values'],
                                     color=color, linewidth=LINE_WIDTH * 1.5,
                                     alpha=LINE_ALPHA, label=site_label, zorder=4)
@@ -302,6 +330,11 @@ def plot_mgs_row(
                 ]
 
                 if not clinical_display.empty:
+                    _record_line(
+                        seq_lab, NWSS_PATHOGEN_MAP[pathogen_key]['label'],
+                        'Positive clinical tests (right axis)',
+                        'Massachusetts General Hospital', clinical_display,
+                        'positive tests per week', source_data.SOURCES['mgh'])
                     ax2.plot(clinical_display['date'], clinical_display['smoothed_values'],
                             color=clinical_color, linewidth=LINE_WIDTH * 1.5,
                             linestyle=':', alpha=LINE_ALPHA, label='Clinical', zorder=2)
@@ -322,6 +355,23 @@ def plot_mgs_row(
                         )
                         if len(merged) >= 3:
                             r, p = spearmanr(merged['mgs_value'], merged['clinical_value'])
+                            source_data.record(
+                                'ED8ab_spearman',
+                                pd.DataFrame([{
+                                    'panel': 'a' if seq_lab == 'MU' else 'b',
+                                    'sequencing_lab': seq_lab,
+                                    'pathogen': NWSS_PATHOGEN_MAP[pathogen_key]['label'],
+                                    'wastewater_sequencing_site': site_id,
+                                    'compared_with': 'MGH positive clinical tests',
+                                    'spearman_r': r, 'p_value': p,
+                                    'n_overlapping_weeks': len(merged)}]),
+                                description=(
+                                    'Spearman correlations printed in panels a and b (R, '
+                                    'with *** for P < 0.001, ** P < 0.01, * P < 0.05), '
+                                    'computed between the two smoothed weekly series over '
+                                    'all overlapping MMWR weeks.'),
+                                source=' | '.join([source_data.SOURCES['casper'],
+                                                   source_data.SOURCES['mgh']]))
                             corr_items.append((format_r_with_stars(r, p), site_info['color']))
 
                     # Display correlations
@@ -527,6 +577,12 @@ def plot_clinical_testing_supplement(
             positives = pathogen_testing['Positives'].fillna(0)
             tests = pathogen_testing['Tests'].fillna(0)
 
+            _bars = pd.DataFrame({
+                'pathogen': NWSS_PATHOGEN_MAP[pathogen_key]['label'],
+                'week_date': pd.to_datetime(dates).to_numpy(),
+                'negative_tests': negatives.to_numpy(float),
+                'positive_tests': positives.to_numpy(float),
+                'total_tests': tests.to_numpy(float)})
             ax_bar.bar(dates, negatives, width=bar_width, color='#CCCCCC',
                       label='Negative', zorder=2)
             ax_bar.bar(dates, positives, width=bar_width, bottom=negatives,
@@ -538,6 +594,22 @@ def plot_clinical_testing_supplement(
                 pathogen_testing, 'date', 'positivity_rate',
                 kernel=SOURCE_KERNELS['clinical']
             )
+            _rate = positivity_smoothed.rename(
+                columns={'date': 'week_date',
+                         'smoothed_values': 'positivity_rate_percent_smoothed'})
+            if not _rate.empty:
+                _rate = _rate[['week_date', 'positivity_rate_percent_smoothed']].copy()
+                _rate['week_date'] = pd.to_datetime(_rate['week_date'])
+                _bars = _bars.merge(_rate, on='week_date', how='outer').sort_values('week_date')
+                _bars['pathogen'] = NWSS_PATHOGEN_MAP[pathogen_key]['label']
+            source_data.record(
+                'ED8c', _bars,
+                description=('Weekly respiratory virus tests at Massachusetts General '
+                             'Hospital: negative and positive tests (stacked bars, left '
+                             'axis) and the smoothed positivity rate (line, right axis; '
+                             'positive / total tests x 100, centred moving average on '
+                             'MMWR weeks).'),
+                source=source_data.SOURCES['mgh'])
             if not positivity_smoothed.empty:
                 ax_bar2.plot(positivity_smoothed['date'], positivity_smoothed['smoothed_values'],
                             color=POSITIVE_BAR_COLOR, linewidth=LINE_WIDTH * 1.5,
@@ -595,7 +667,8 @@ def plot_clinical_testing_supplement(
     plt.subplots_adjust(top=0.78, bottom=0.10, left=0.08)
 
     ax_top = axes[0, 0].get_position().y1
-    legend_y = ax_top + 0.20
+    # The legends are shorter at journal size, so they sit closer to the panels.
+    legend_y = ax_top + (0.155 if is_article_mode() else 0.20)
 
     # Column 1: CASPER wastewater sequencing (WW-MGS sites) - both MU and SB
     col1_handles = [
