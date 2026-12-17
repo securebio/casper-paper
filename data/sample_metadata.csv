@@ -102,7 +102,7 @@ SAMN55037938,"Columbia WWTP, MO",MU,2025-11-18,raw_wastewater_composite,20,RNA+D
 SAMN55037939,"Columbia WWTP, MO",MU,2025-11-25,raw_wastewater_composite,20,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN55037940,"Columbia WWTP, MO",MU,2025-12-04,raw_wastewater_composite,18,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN55037941,"Columbia WWTP, MO",MU,2025-12-08,raw_wastewater_composite,14,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
-SAMN55039082,"Columbia WWTP, MO",MU,2025-12-16,raw_wastewater_composite,-330,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
+SAMN55039082,"Columbia WWTP, MO",MU,2025-12-16,raw_wastewater_composite,35,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN55039083,"Columbia WWTP, MO",MU,2025-12-23,raw_wastewater_composite,35,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN55039084,"Columbia WWTP, MO",MU,2025-12-30,raw_wastewater_composite,29,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN47830421,"Boston DITP North, MA",MU,2024-03-20,raw_wastewater_composite,15,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
@@ -167,7 +167,7 @@ SAMN54984703,"Boston DITP North, MA",MU,2025-11-19,raw_wastewater_composite,19,R
 SAMN54984704,"Boston DITP North, MA",MU,2025-11-26,raw_wastewater_composite,19,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN54984705,"Boston DITP North, MA",MU,2025-12-03,raw_wastewater_composite,12,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN54984706,"Boston DITP North, MA",MU,2025-12-10,raw_wastewater_composite,12,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
-SAMN55951700,"Boston DITP North, MA",MU,2025-12-17,raw_wastewater_composite,-331,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
+SAMN55951700,"Boston DITP North, MA",MU,2025-12-17,raw_wastewater_composite,34,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN55951701,"Boston DITP North, MA",MU,2025-12-23,raw_wastewater_composite,35,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN55951702,"Boston DITP North, MA",MU,2025-12-30,raw_wastewater_composite,29,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN47830599,"Boston DITP North, MA",SB,2025-02-12,raw_wastewater_composite,19,RNA,concentrating pipette,Zymo Research Quick-DNA/RNA Viral Kit,ribopool,illumina
@@ -276,7 +276,7 @@ SAMN54984711,"Boston DITP South, MA",MU,2025-11-19,raw_wastewater_composite,19,R
 SAMN54984712,"Boston DITP South, MA",MU,2025-11-26,raw_wastewater_composite,19,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN54984713,"Boston DITP South, MA",MU,2025-12-03,raw_wastewater_composite,12,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN54984714,"Boston DITP South, MA",MU,2025-12-10,raw_wastewater_composite,12,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
-SAMN55951726,"Boston DITP South, MA",MU,2025-12-17,raw_wastewater_composite,-331,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
+SAMN55951726,"Boston DITP South, MA",MU,2025-12-17,raw_wastewater_composite,34,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN55951727,"Boston DITP South, MA",MU,2025-12-23,raw_wastewater_composite,35,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN55951728,"Boston DITP South, MA",MU,2025-12-30,raw_wastewater_composite,29,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN47830601,"Boston DITP South, MA",SB,2025-02-12,raw_wastewater_composite,19,RNA,concentrating pipette,Zymo Research Quick-DNA/RNA Viral Kit,ribopool,illumina
@@ -389,8 +389,8 @@ SAMN54705924,"Southern California, CA",MU,2025-11-26,raw_wastewater_composite,19
 SAMN54705925,"Southern California, CA",MU,2025-11-30,raw_wastewater_composite,15,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN54705926,"Southern California, CA",MU,2025-12-03,raw_wastewater_composite,19,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN54705927,"Southern California, CA",MU,2025-12-07,raw_wastewater_composite,15,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
-SAMN55039087,"Southern California, CA",MU,2025-12-10,raw_wastewater_composite,-324,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
-SAMN55039088,"Southern California, CA",MU,2025-12-14,raw_wastewater_composite,-328,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
+SAMN55039087,"Southern California, CA",MU,2025-12-10,raw_wastewater_composite,41,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
+SAMN55039088,"Southern California, CA",MU,2025-12-14,raw_wastewater_composite,37,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN55039089,"Southern California, CA",MU,2025-12-17,raw_wastewater_composite,41,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN55039090,"Southern California, CA",MU,2025-12-21,raw_wastewater_composite,37,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN55039091,"Southern California, CA",MU,2025-12-24,raw_wastewater_composite,35,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
@@ -487,7 +487,7 @@ SAMN54609825,"Riverside WQCP, CA",MU,2025-11-27,raw_wastewater_composite,18,RNA+
 SAMN54609826,"Riverside WQCP, CA",MU,2025-12-01,raw_wastewater_composite,14,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN54609827,"Riverside WQCP, CA",MU,2025-12-04,raw_wastewater_composite,18,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN54609828,"Riverside WQCP, CA",MU,2025-12-08,raw_wastewater_composite,14,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
-SAMN55039069,"Riverside WQCP, CA",MU,2025-12-15,raw_wastewater_composite,-329,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
+SAMN55039069,"Riverside WQCP, CA",MU,2025-12-15,raw_wastewater_composite,36,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN55039070,"Riverside WQCP, CA",MU,2025-12-17,raw_wastewater_composite,41,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN55039071,"Riverside WQCP, CA",MU,2025-12-18,raw_wastewater_composite,41,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN55039072,"Riverside WQCP, CA",MU,2025-12-22,raw_wastewater_composite,37,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
@@ -551,8 +551,8 @@ SAMN54610786,"Chicago (CHI-B), IL",MU,2025-11-09,raw_wastewater_composite,22,RNA
 SAMN54610787,"Chicago (CHI-B), IL",MU,2025-11-16,raw_wastewater_composite,18,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN54610788,"Chicago (CHI-B), IL",MU,2025-11-23,raw_wastewater_composite,22,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN54610789,"Chicago (CHI-B), IL",MU,2025-11-30,raw_wastewater_composite,15,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
-SAMN55038714,"Chicago (CHI-B), IL",MU,2025-12-07,raw_wastewater_composite,-321,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
-SAMN55038715,"Chicago (CHI-B), IL",MU,2025-12-14,raw_wastewater_composite,-328,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
+SAMN55038714,"Chicago (CHI-B), IL",MU,2025-12-07,raw_wastewater_composite,44,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
+SAMN55038715,"Chicago (CHI-B), IL",MU,2025-12-14,raw_wastewater_composite,37,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN55038716,"Chicago (CHI-B), IL",MU,2025-12-21,raw_wastewater_composite,38,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN55038717,"Chicago (CHI-B), IL",MU,2025-12-28,raw_wastewater_composite,31,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN47830423,"Chicago (CHI-A), IL",MU,2024-09-08,raw_wastewater_composite,20,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
@@ -620,8 +620,8 @@ SAMN54610780,"Chicago (CHI-A), IL",MU,2025-11-09,raw_wastewater_composite,22,RNA
 SAMN54610781,"Chicago (CHI-A), IL",MU,2025-11-16,raw_wastewater_composite,18,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN54610782,"Chicago (CHI-A), IL",MU,2025-11-23,raw_wastewater_composite,22,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN54610783,"Chicago (CHI-A), IL",MU,2025-11-30,raw_wastewater_composite,15,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
-SAMN55038709,"Chicago (CHI-A), IL",MU,2025-12-07,raw_wastewater_composite,-321,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
-SAMN55038710,"Chicago (CHI-A), IL",MU,2025-12-14,raw_wastewater_composite,-328,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
+SAMN55038709,"Chicago (CHI-A), IL",MU,2025-12-07,raw_wastewater_composite,44,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
+SAMN55038710,"Chicago (CHI-A), IL",MU,2025-12-14,raw_wastewater_composite,37,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN55038711,"Chicago (CHI-A), IL",MU,2025-12-21,raw_wastewater_composite,38,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN55038712,"Chicago (CHI-A), IL",MU,2025-12-28,raw_wastewater_composite,31,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN47830447,"Chicago (CHI-C), IL",MU,2024-10-14,raw_wastewater_moore_swab,25,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
@@ -672,8 +672,8 @@ SAMN54610792,"Chicago (CHI-C), IL",MU,2025-11-10,raw_wastewater_moore_swab,21,RN
 SAMN54610793,"Chicago (CHI-C), IL",MU,2025-11-17,raw_wastewater_moore_swab,21,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN54610794,"Chicago (CHI-C), IL",MU,2025-11-24,raw_wastewater_moore_swab,21,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN54610795,"Chicago (CHI-C), IL",MU,2025-12-01,raw_wastewater_moore_swab,14,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
-SAMN55038719,"Chicago (CHI-C), IL",MU,2025-12-08,raw_wastewater_moore_swab,-322,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
-SAMN55038720,"Chicago (CHI-C), IL",MU,2025-12-15,raw_wastewater_moore_swab,-329,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
+SAMN55038719,"Chicago (CHI-C), IL",MU,2025-12-08,raw_wastewater_moore_swab,43,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
+SAMN55038720,"Chicago (CHI-C), IL",MU,2025-12-15,raw_wastewater_moore_swab,36,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN55038721,"Chicago (CHI-C), IL",MU,2025-12-22,raw_wastewater_moore_swab,37,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN55038722,"Chicago (CHI-C), IL",MU,2025-12-29,raw_wastewater_moore_swab,30,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN47830430,"Chicago (CHI-D1), IL",MU,2024-09-15,raw_wastewater_composite,21,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
@@ -735,8 +735,8 @@ SAMN54610798,"Chicago (CHI-D1), IL",MU,2025-11-09,raw_wastewater_composite,22,RN
 SAMN54610799,"Chicago (CHI-D1), IL",MU,2025-11-16,raw_wastewater_composite,18,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN54610800,"Chicago (CHI-D1), IL",MU,2025-11-23,raw_wastewater_composite,22,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN54610801,"Chicago (CHI-D1), IL",MU,2025-11-30,raw_wastewater_composite,15,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
-SAMN55038724,"Chicago (CHI-D1), IL",MU,2025-12-07,raw_wastewater_composite,-321,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
-SAMN55038725,"Chicago (CHI-D1), IL",MU,2025-12-14,raw_wastewater_composite,-328,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
+SAMN55038724,"Chicago (CHI-D1), IL",MU,2025-12-07,raw_wastewater_composite,44,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
+SAMN55038725,"Chicago (CHI-D1), IL",MU,2025-12-14,raw_wastewater_composite,37,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN55038726,"Chicago (CHI-D1), IL",MU,2025-12-21,raw_wastewater_composite,38,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN55038727,"Chicago (CHI-D1), IL",MU,2025-12-28,raw_wastewater_composite,31,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN47830431,"Chicago (CHI-D2), IL",MU,2024-09-15,raw_wastewater_composite,21,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
@@ -798,8 +798,8 @@ SAMN54610804,"Chicago (CHI-D2), IL",MU,2025-11-09,raw_wastewater_composite,22,RN
 SAMN54610805,"Chicago (CHI-D2), IL",MU,2025-11-16,raw_wastewater_composite,18,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN54610806,"Chicago (CHI-D2), IL",MU,2025-11-23,raw_wastewater_composite,22,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN54610807,"Chicago (CHI-D2), IL",MU,2025-11-30,raw_wastewater_composite,15,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
-SAMN55038729,"Chicago (CHI-D2), IL",MU,2025-12-07,raw_wastewater_composite,-321,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
-SAMN55038730,"Chicago (CHI-D2), IL",MU,2025-12-14,raw_wastewater_composite,-328,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
+SAMN55038729,"Chicago (CHI-D2), IL",MU,2025-12-07,raw_wastewater_composite,44,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
+SAMN55038730,"Chicago (CHI-D2), IL",MU,2025-12-14,raw_wastewater_composite,37,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN55038731,"Chicago (CHI-D2), IL",MU,2025-12-21,raw_wastewater_composite,38,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN55038732,"Chicago (CHI-D2), IL",MU,2025-12-28,raw_wastewater_composite,31,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN53084823,"Ottumwa WPCF, IA",MU,2025-02-19,raw_wastewater_composite,30,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
@@ -902,7 +902,7 @@ SAMN54703760,"Boise RWF, ID",MU,2025-11-17,raw_wastewater_composite,17,RNA+DNA,P
 SAMN54703761,"Boise RWF, ID",MU,2025-11-24,raw_wastewater_composite,14,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN54703762,"Boise RWF, ID",MU,2025-12-01,raw_wastewater_composite,14,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN54703763,"Boise RWF, ID",MU,2025-12-08,raw_wastewater_composite,14,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
-SAMN55039079,"Boise RWF, ID",MU,2025-12-15,raw_wastewater_composite,-329,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
+SAMN55039079,"Boise RWF, ID",MU,2025-12-15,raw_wastewater_composite,36,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN55039080,"Boise RWF, ID",MU,2025-12-22,raw_wastewater_composite,37,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN55039081,"Boise RWF, ID",MU,2025-12-29,raw_wastewater_composite,30,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN54703764,"Milan WWTF, MO",MU,2025-02-24,raw_wastewater_composite,93,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
@@ -983,7 +983,7 @@ SAMN54949049,"Kansas City Blue River WWTP, MO",MU,2025-11-18,raw_wastewater_comp
 SAMN54949050,"Kansas City Blue River WWTP, MO",MU,2025-11-25,raw_wastewater_composite,13,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN54949051,"Kansas City Blue River WWTP, MO",MU,2025-12-02,raw_wastewater_composite,13,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN54949052,"Kansas City Blue River WWTP, MO",MU,2025-12-09,raw_wastewater_composite,13,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
-SAMN55279273,"Kansas City Blue River WWTP, MO",MU,2025-12-16,raw_wastewater_composite,-330,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
+SAMN55279273,"Kansas City Blue River WWTP, MO",MU,2025-12-16,raw_wastewater_composite,35,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN55279274,"Kansas City Blue River WWTP, MO",MU,2025-12-23,raw_wastewater_composite,35,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN55279275,"Kansas City Blue River WWTP, MO",MU,2025-12-30,raw_wastewater_composite,31,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN54949053,"Kansas City Westside WWTP, MO",MU,2025-10-01,raw_wastewater_composite,15,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
@@ -995,7 +995,7 @@ SAMN54949058,"Kansas City Westside WWTP, MO",MU,2025-11-17,raw_wastewater_compos
 SAMN54949059,"Kansas City Westside WWTP, MO",MU,2025-11-24,raw_wastewater_composite,14,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN54949060,"Kansas City Westside WWTP, MO",MU,2025-12-02,raw_wastewater_composite,13,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN54949061,"Kansas City Westside WWTP, MO",MU,2025-12-08,raw_wastewater_composite,14,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
-SAMN55279279,"Kansas City Westside WWTP, MO",MU,2025-12-15,raw_wastewater_composite,-329,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
+SAMN55279279,"Kansas City Westside WWTP, MO",MU,2025-12-15,raw_wastewater_composite,36,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN55279280,"Kansas City Westside WWTP, MO",MU,2025-12-23,raw_wastewater_composite,35,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN55279281,"Kansas City Westside WWTP, MO",MU,2025-12-29,raw_wastewater_composite,32,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN47830425,"Chicago (CHI-D3), IL",MU,2024-09-08,raw_wastewater_composite,20,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
@@ -1049,7 +1049,7 @@ SAMN54680425,"Central Oklahoma (OK-A), OK",MU,2025-11-18,raw_wastewater_composit
 SAMN54680426,"Central Oklahoma (OK-A), OK",MU,2025-11-28,raw_wastewater_composite,17,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN54680427,"Central Oklahoma (OK-A), OK",MU,2025-12-02,raw_wastewater_composite,13,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN54680428,"Central Oklahoma (OK-A), OK",MU,2025-12-09,raw_wastewater_composite,13,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
-SAMN55279291,"Central Oklahoma (OK-A), OK",MU,2025-12-16,raw_wastewater_composite,-330,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
+SAMN55279291,"Central Oklahoma (OK-A), OK",MU,2025-12-16,raw_wastewater_composite,35,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN55279292,"Central Oklahoma (OK-A), OK",MU,2025-12-23,raw_wastewater_composite,38,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN55279293,"Central Oklahoma (OK-A), OK",MU,2025-12-30,raw_wastewater_composite,31,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN54680429,"Central Oklahoma (OK-B), OK",MU,2025-08-18,raw_wastewater_composite,24,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
@@ -1069,7 +1069,7 @@ SAMN54680442,"Central Oklahoma (OK-B), OK",MU,2025-11-18,raw_wastewater_composit
 SAMN54680443,"Central Oklahoma (OK-B), OK",MU,2025-11-28,raw_wastewater_composite,17,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN54680444,"Central Oklahoma (OK-B), OK",MU,2025-12-02,raw_wastewater_composite,13,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN54680445,"Central Oklahoma (OK-B), OK",MU,2025-12-09,raw_wastewater_composite,13,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
-SAMN55279295,"Central Oklahoma (OK-B), OK",MU,2025-12-16,raw_wastewater_composite,-330,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
+SAMN55279295,"Central Oklahoma (OK-B), OK",MU,2025-12-16,raw_wastewater_composite,35,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN55279296,"Central Oklahoma (OK-B), OK",MU,2025-12-23,raw_wastewater_composite,38,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN55279297,"Central Oklahoma (OK-B), OK",MU,2025-12-30,raw_wastewater_composite,31,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
 SAMN54959809,"Palo Alto RWQCP, CA",MU,2025-08-25,raw_wastewater_composite,25,RNA+DNA,PEG,QiaAMP Viral RNA Mini Kit,none,illumina
