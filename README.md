@@ -22,61 +22,50 @@ libraries. On macOS `brew install geos proj`; on Debian or Ubuntu
 
 ## Running
 
-Rebuild every figure and table:
+Rebuild every figure and table in the paper:
 
 ```bash
-python code/run_all.py
+python code/run_all.py                    # everything, about 4 minutes
+python code/run_all.py fig-2 ed-fig-5     # selected stages
+python code/run_all.py --list             # stage names
 ```
 
-It runs from any directory and writes to `figures/` and `tables/`.
+It runs from any directory. Each stage is one figure or table, named as in the
+paper:
 
-Publication-size versions of main Figures 1-5, with their Source Data:
+| Stage | Output |
+|---|---|
+| `fig-1` to `fig-5` | `figures/Figure_N.pdf` and `.png`, `source_data/Source_Data_Fig_N.xlsx` |
+| `ed-fig-1` to `ed-fig-8` | `figures/Extended_Data_Fig_N.pdf` and `.png`, `source_data/Source_Data_Extended_Data_Fig_N.xlsx` |
+| `ed-tbl-1`, `ed-tbl-2` | `tables/nwss_correlation_table.tsv` and `tables/clinical_correlation_table.tsv`, typeset as `figures/Extended_Data_Table_N.pdf` and `.png` |
+| `fig-s1` to `fig-s9` | `figures/Supplementary_Fig_SN.png` |
+| `tbl-1`, `tbl-s2`, `tbl-s3-s4`, `tbl-s6`, `tbl-s9` | TSV files in `tables/` |
 
-```bash
-python code/make_final_figures.py        # or e.g. `... 2 4` for selected figures
-```
+Main and Extended Data figures are vector PDFs with editable text, 180 mm wide
+(Extended Data at most 225 mm tall), with type of 6 pt or larger, and a 300 dpi
+PNG beside each. Each plotting module draws its figure on a large canvas and
+`code/article_scale.py` converts it to the printed size. A stage stops if its
+figure is the wrong size, has type under 6 pt, embeds a font other than
+TrueType Arial, or (Extended Data) has text cut by the page edge or overlapping
+other text; the measurements are in `reports/figure_checks.json`.
 
-This writes `figures/final/Figure_N.pdf` (vector, editable text, 180 mm wide, type
-6-8 pt) with a PNG preview beside each, and `source_data/Source_Data_Fig_N.xlsx`
-with one sheet per panel. It draws each figure with the same function as
-`run_all.py`, then converts it to journal size (`code/article_scale.py`); the
-files in `figures/` are not touched. Figure 1b is a schematic made outside this
-repository.
-
-Publication-size Extended Data Figures 1-8 and Tables 1-2:
-
-```bash
-python code/make_extended_data.py        # or e.g. `... 2 6 t1` for selected items
-```
-
-This writes `figures/final/Extended_Data_Fig_N.pdf` and `.png` (180 mm wide, at most
-225 mm tall, type 6 pt or larger), `source_data/Source_Data_Extended_Data_Fig_N.xlsx`,
-and `figures/final/Extended_Data_Table_N.pdf` and `.png`, typeset verbatim from
-`tables/nwss_correlation_table.tsv` and `tables/clinical_correlation_table.tsv`. The
-figures are the supplementary figures `run_all.py` draws (read pairs, taxonomic
-composition, pipeline benchmark, VV family composition, protocol comparison, pathogen
-read counts, PCR comparison for all sites, clinical testing), laid out for the journal
-page. Both drivers stop if a figure is the wrong size, has type under 6 pt, embeds a
-font other than TrueType Arial, or (Extended Data) has text cut by the page edge or
-overlapping other text; the measurements are in `figures/final/report*.json`.
-
-`code/index.qmd` produces the same outputs as a rendered notebook, with the
-statistics and tables inline. It needs [Quarto](https://quarto.org) and must be
-rendered from `code/`:
-
-```bash
-cd code && quarto render index.qmd
-```
+Figure 1 is assembled with `pdflatex` and `pdftocairo` (Poppler) from three
+drawn panels and the schematic in `assets/figure_1/overview.pdf`, which was made
+outside this repository. `ed-fig-3` reads the pipeline benchmark results in
+`benchmark/`.
 
 ## Layout
 
 | | |
 |---|---|
 | `data/` | inputs |
-| `code/` | the scripts that read `data/` and write `figures/` and `tables/` |
-| `figures/` | generated figures; `figures/final/` holds the journal-size main and Extended Data figures and tables |
-| `source_data/` | per-figure Source Data workbooks |
-| `tables/` | generated tables |
+| `code/` | `run_all.py`, the plotting and table modules it calls, and `paper_figures.py`, which sizes and checks the main and Extended Data items |
+| `figures/` | generated figures, named as in the paper |
+| `source_data/` | generated Source Data workbooks, one per main and Extended Data figure, one sheet per panel |
+| `tables/` | generated tables; `Extended_Data_Table_N.xlsx` are formatted by hand from the correlation TSVs |
+| `reports/` | figure checks and the sample count behind every box plot |
+| `assets/` | figure parts made outside this repository |
+| `benchmark/` | pipeline benchmark |
 
 
 ### Inputs

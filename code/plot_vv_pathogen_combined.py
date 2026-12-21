@@ -603,10 +603,9 @@ def plot_vv_pathogen_combined(save_path=None, log_scale=False,
         ax.set_xlim(0, 1)
         ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda x, p: '0' if x == 0 else '1' if x == 1 else f'{x:.1f}'))
         ax.tick_params(axis='both', labelsize=FONT_MS + 2)
-        if is_article_mode():
-            # 29 site rows share about 85 mm at journal size; one type step
-            # down (6 pt after conversion) keeps neighbouring names apart.
-            ax.tick_params(axis='y', labelsize=FONT_SIZE_BASE)
+        # 29 site rows share about 85 mm at printed size; one type step
+        # down (6 pt after conversion) keeps neighbouring names apart.
+        ax.tick_params(axis='y', labelsize=FONT_SIZE_BASE)
         ax.spines['top'].set_visible(False)
         ax.spines['right'].set_visible(False)
 

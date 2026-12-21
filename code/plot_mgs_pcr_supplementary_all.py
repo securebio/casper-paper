@@ -35,14 +35,14 @@ from scipy.stats import spearmanr
 
 import source_data
 
-# Journal-size (article mode) layout. Type is larger relative to the panels
-# there, so rows and columns sit further apart, the labels above each panel
-# are stacked clear of one another, and each axis has headroom so the
-# correlation label sits above the curves.
-ARTICLE_ROW_HEIGHT = 2.35
-ARTICLE_HSPACE = 0.66
-ARTICLE_WSPACE = 0.46
-ARTICLE_HEADROOM = 1.22
+# Printed-size layout. Type is large relative to the panels, so rows and
+# columns sit apart, the labels above each panel are stacked clear of one
+# another, and each axis has headroom so the correlation label sits above
+# the curves.
+ROW_HEIGHT = 2.35
+HSPACE = 0.66
+WSPACE = 0.46
+HEADROOM = 1.22
 
 
 def _record_series(section_lab, site_name, pathogen, series, frame, units, source,
@@ -1000,8 +1000,7 @@ def plot_mgs_pcr_supplementary_all(
     n_sb_rows = math.ceil(n_sb / 2)
     n_data_rows = n_mu_rows + n_sb_rows
 
-    article = is_article_mode()
-    row_height = ARTICLE_ROW_HEIGHT if article else 2.2
+    row_height = ROW_HEIGHT
     header_height = 1.0
     legend_height = 0.8
 
@@ -1010,7 +1009,7 @@ def plot_mgs_pcr_supplementary_all(
 
     # Height ratios: [MU header] [MU rows...] [SB header] [SB rows...]
     height_ratios = ([header_height/row_height] + [1]*n_mu_rows +
-                     [header_height/row_height * (0.05 if article else 0.6)]
+                     [header_height/row_height * 0.05]
                      + [1]*n_sb_rows)
 
     # Width ratios: 3 data cols + spacer + 3 data cols
@@ -1023,10 +1022,10 @@ def plot_mgs_pcr_supplementary_all(
         figure=fig,
         height_ratios=height_ratios,
         width_ratios=width_ratios,
-        hspace=ARTICLE_HSPACE if article else 0.35,
-        wspace=ARTICLE_WSPACE if article else 0.25,
-        left=0.085 if article else 0.07,
-        right=0.935 if article else 0.95,
+        hspace=HSPACE,
+        wspace=WSPACE,
+        left=0.085,
+        right=0.935,
         top=0.92,
         bottom=0.06
     )
@@ -1288,9 +1287,8 @@ def plot_mgs_pcr_supplementary_all(
             key = (site_idx, col_idx)
             mgs_max = subplot_mgs_max.get(key)
             nwss_max = subplot_nwss_max.get(key)
-            if article:
-                mgs_max = mgs_max * ARTICLE_HEADROOM if mgs_max else mgs_max
-                nwss_max = nwss_max * ARTICLE_HEADROOM if nwss_max else nwss_max
+            mgs_max = mgs_max * HEADROOM if mgs_max else mgs_max
+            nwss_max = nwss_max * HEADROOM if nwss_max else nwss_max
             if mgs_max is not None and mgs_max > 0:
                 y1_bottom = -mgs_max * 0.05
                 ax1.set_ylim(bottom=y1_bottom, top=mgs_max)
@@ -1315,16 +1313,14 @@ def plot_mgs_pcr_supplementary_all(
             # Column titles: appear on the first row of MU section for both left and right groups
             is_first_mu_left = (site_idx == 0)
             is_first_mu_right = (site_idx == 1 and n_mu >= 2)
-            if (is_first_mu_left or is_first_mu_right) and article:
+            if is_first_mu_left or is_first_mu_right:
                 ax1.text(0.5, 1.56, pathogen_label, transform=ax1.transAxes,
                          fontsize=FONT_SIZE_LARGE, ha='center', va='bottom')
-            elif is_first_mu_left or is_first_mu_right:
-                ax1.set_title(pathogen_label, fontsize=FONT_SIZE_LARGE, pad=30)
 
             # Site name above row (horizontal, left-aligned above first pathogen column)
             if col_idx == 0:
                 display_name = SITE_SHORT_NAMES.get(site_name, site_name)
-                ax1.text(0.0, 1.27 if article else 1.12, display_name,
+                ax1.text(0.0, 1.27, display_name,
                          transform=ax1.transAxes,
                         fontsize=FONT_SIZE_SMALL, ha='left', va='bottom')
 
@@ -1363,14 +1359,6 @@ def plot_mgs_pcr_supplementary_all(
                     self.set_scientific(True)
                     self.set_powerlimits((-2, 2))
 
-                def _set_format(self):
-                    if is_article_mode():
-                        # '%d' truncates: a tick at 2.5 would be labelled 2.
-                        # At journal size keep the decimals a tick needs.
-                        super()._set_format()
-                        return
-                    self.format = '%d'
-
                 def __call__(self, x, pos=None):
                     if x == 0:
                         return '0'
@@ -1405,17 +1393,16 @@ def plot_mgs_pcr_supplementary_all(
                     ax.xaxis.set_major_locator(FixedLocator(unique_locs))
 
             # MGS axis
-            # Article mode: steps of 1 or 2 only, so every tick is a whole
-            # multiple of the axis multiplier and its label needs no decimals.
-            _steps = {'steps': [1, 2, 10]} if article else {}
-            ax1.yaxis.set_major_locator(MaxNLocator(nbins=3, prune='both', **_steps))
+            # Steps of 1 or 2 only, so every tick is a whole multiple of the
+            # axis multiplier and its label needs no decimals.
+            ax1.yaxis.set_major_locator(MaxNLocator(nbins=3, prune='both', steps=[1, 2, 10]))
             formatter1 = CleanScalarFormatter(useMathText=False)
             ax1.yaxis.set_major_formatter(formatter1)
             ax1.yaxis.get_offset_text().set_fontsize(FONT_SIZE_SMALL)
             remove_duplicate_int_ticks(ax1, 'y')
 
             # NWSS axis
-            ax2.yaxis.set_major_locator(MaxNLocator(nbins=3, prune='both', **_steps))
+            ax2.yaxis.set_major_locator(MaxNLocator(nbins=3, prune='both', steps=[1, 2, 10]))
             formatter2 = CleanScalarFormatter(useMathText=False)
             ax2.yaxis.set_major_formatter(formatter2)
             ax2.yaxis.get_offset_text().set_fontsize(FONT_SIZE_SMALL)
@@ -1430,7 +1417,7 @@ def plot_mgs_pcr_supplementary_all(
                               for i in range(n_mu) if i in axes_map)
         mu_leftmost_x0 = mu_first_ax.x0
 
-        header_y = mu_first_ax.y1 + (0.050 if article else 0.030)
+        header_y = mu_first_ax.y1 + 0.050
         header_height_fig = 0.016
         mu_header_top = header_y + header_height_fig
         header_x0 = mu_leftmost_x0
@@ -1469,15 +1456,9 @@ def plot_mgs_pcr_supplementary_all(
 
         header_height_fig = 0.016
 
-        # Position header centered between last MU row and first SB row
         if n_mu > 0:
-            last_mu_idx = n_mu - 1
-            last_mu_bottom = axes_map[last_mu_idx][0].get_position().y0
-            gap_center = (last_mu_bottom + sb_first_ax.y1) / 2
-            header_y = gap_center - header_height_fig / 2
-            if article:
-                # Above the site name and axis multiplier of the first SB row.
-                header_y = sb_first_ax.y1 + 0.031
+            # Above the site name and axis multiplier of the first SB row.
+            header_y = sb_first_ax.y1 + 0.031
         else:
             header_y = sb_first_ax.y1 + 0.024
 
@@ -1525,7 +1506,7 @@ def plot_mgs_pcr_supplementary_all(
     summer_patch = mpatches.Patch(color='#FFF3B0', alpha=0.5, label='Summer (Jun-Aug)')
     seasonal_handles = [winter_patch, summer_patch]
 
-    if article and n_mu > 0:
+    if n_mu > 0:
         # Anchored by the lower edge so the legends grow upward, off the header.
         fig.legend(handles=line_handles, loc='lower left',
                    bbox_to_anchor=(0.10, mu_header_top + 0.004),
@@ -1541,9 +1522,9 @@ def plot_mgs_pcr_supplementary_all(
                    ncol=1, fontsize=FONT_SIZE_LARGE, frameon=False)
 
     # Shared axis labels
-    add_stacked_rotated_label(fig, 0.035 if article else 0.04, 0.5, mgs_y_label,
+    add_stacked_rotated_label(fig, 0.035, 0.5, mgs_y_label,
                               rotation=90, main_size=FONT_SIZE_LARGE)
-    add_stacked_rotated_label(fig, 0.985 if article else 0.98, 0.5,
+    add_stacked_rotated_label(fig, 0.985, 0.5,
                               'Wastewater PCR concentration\n(copies/L or copies/g)',
                               rotation=270, main_size=FONT_SIZE_LARGE)
 
